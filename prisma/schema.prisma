@@ -1,0 +1,138 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model User {
+  id           String        @id @default(uuid())
+  name         String
+  email        String        @unique
+  phone        String?
+  city         String?
+  address      String?
+  role         String        @default("CLIENT") // "CLIENT" | "ADMIN"
+  sponsorId    String?
+  sponsor      User?         @relation("Sponsorship", fields: [sponsorId], references: [id])
+  godchildren  User[]        @relation("Sponsorship")
+  referralCode ReferralCode? @relation("UserReferralCode")
+  orders       Order[]
+  joinedAt     DateTime      @default(now())
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  @@map("users")
+}
+
+model ReferralCode {
+  id        String   @id @default(uuid())
+  code      String   @unique
+  userId    String?  @unique
+  user      User?    @relation("UserReferralCode", fields: [userId], references: [id], onDelete: Cascade)
+  uses      Int      @default(0)
+  limit     Int      @default(3)
+  status    String   @default("Actif") // "Actif" | "Révoqué" | "Expiré"
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("referral_codes")
+}
+
+model Product {
+  id           String         @id @default(uuid())
+  slug         String         @unique
+  name         String
+  latin        String
+  category     String
+  kind         String         @default("pinnate")
+  price        Float
+  comparePrice Float?
+  weight       String
+  stock        Int            @default(0)
+  status       String         @default("Actif") // "Actif" | "Brouillon" | "Archivé"
+  badge        String?
+  origin       String
+  image        String
+  tagline      String
+  description  String         @db.Text
+  uses         String[]
+  preparation  String         @db.Text
+  precautions  String         @db.Text
+  media        ProductMedia[]
+  orderItems   OrderItem[]
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+
+  @@map("products")
+}
+
+model ProductMedia {
+  id        String   @id @default(uuid())
+  productId String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  type      String   // "image" | "video"
+  url       String
+  poster    String?
+  label     String?
+  position  Int      @default(0)
+  createdAt DateTime @default(now())
+
+  @@map("product_media")
+}
+
+model Promotion {
+  id          String   @id @default(uuid())
+  code        String   @unique
+  label       String
+  type        String   // "percent" | "fixed" | "shipping"
+  value       Float
+  minSubtotal Float    @default(0)
+  uses        Int      @default(0)
+  limit       Int?
+  expiresAt   DateTime
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("promotions")
+}
+
+model Order {
+  id          String      @id @default(uuid())
+  orderNumber String      @unique
+  userId      String
+  user        User        @relation(fields: [userId], references: [id])
+  status      String      @default("À préparer") // "À préparer" | "Expédiée" | "Livrée" | "Annulée"
+  subtotal    Float
+  discount    Float       @default(0)
+  shipping    Float       @default(0)
+  total       Float
+  promoCode   String?
+  payment     String      @default("Carte bancaire")
+  paid        Boolean     @default(false)
+  city        String
+  address     String
+  note        String?
+  items       OrderItem[]
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  @@map("orders")
+}
+
+model OrderItem {
+  id        String   @id @default(uuid())
+  orderId   String
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId String
+  product   Product  @relation(fields: [productId], references: [id])
+  qty       Int
+  price     Float
+  createdAt DateTime @default(now())
+
+  @@map("order_items")
+}

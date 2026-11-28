@@ -228,35 +228,7 @@ export default function AccountPage() {
             </Button>
           </form>
 
-          {/* Accès rapide démonstration */}
-          <Box mt={6} pt={6} borderTopWidth="1px" borderColor="border.subtle">
-            <Text fontSize="12px" textTransform="uppercase" letterSpacing="0.08em" color="fg.subtle" mb={2}>
-              Comptes membres disponibles pour essai rapide :
-            </Text>
-            <Flex wrap="wrap" gap={2}>
-              {[
-                { name: "Amina Ndongo", email: "amina.ndongo@example.com" },
-                { name: "Jean-Paul Mbarga", email: "jp.mbarga@example.com" },
-                { name: "Fatou Diop", email: "fatou.diop@example.com" },
-              ].map((c) => (
-                <Button
-                  key={c.email}
-                  variant="outline"
-                  size="xs"
-                  fontSize="11px"
-                  borderColor="border"
-                  color="fg.muted"
-                  _hover={{ borderColor: "gold.400", color: "gold.300" }}
-                  onClick={() => {
-                    setIdentifier(c.email);
-                    setLoginError("");
-                  }}
-                >
-                  {c.name}
-                </Button>
-              ))}
-            </Flex>
-          </Box>
+          
         </Box>
       </Box>
     );

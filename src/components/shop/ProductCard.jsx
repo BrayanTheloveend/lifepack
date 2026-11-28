@@ -117,7 +117,7 @@ export function ProductCard({ product: p }) {
             {/* Large Prominent Price */}
             <Text
               fontFamily="num"
-              fontSize="24px"
+              fontSize="xl"
               fontFamily='heading'
               lineHeight="1"
               mt={4}

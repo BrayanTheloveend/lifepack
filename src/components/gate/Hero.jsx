@@ -26,19 +26,45 @@ export function Hero() {
     }
   }, []);
 
-  const handleUnlock = (e) => {
+  const handleUnlock = async (e) => {
     e.preventDefault();
-    const res = checkCode(value);
-    if (!res.ok) {
-      setError(res.reason);
+    const raw = value.trim().toUpperCase();
+    if (!raw) {
+      setError("Indiquez votre code d'accès.");
       setShake((n) => n + 1);
       return;
     }
-    setError("");
-    consumeCode(value);
-    grantAccess();
-    setUnlocked(true);
-    setJustUnlocked(true);
+
+    try {
+      const res = await fetch("/api/referral/validate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code: raw }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        setError(data.reason || "Code invalide.");
+        setShake((n) => n + 1);
+        return;
+      }
+      setError("");
+      consumeCode(raw);
+      grantAccess();
+      setUnlocked(true);
+      setJustUnlocked(true);
+    } catch {
+      const fallback = checkCode(raw);
+      if (fallback.ok) {
+        setError("");
+        consumeCode(raw);
+        grantAccess();
+        setUnlocked(true);
+        setJustUnlocked(true);
+      } else {
+        setError(fallback.reason);
+        setShake((n) => n + 1);
+      }
+    }
   };
 
   const focusInput = () => {
@@ -362,7 +388,7 @@ export function Hero() {
                       Moringa oleifera · 100 g
                     </Text>
                     <Text fontSize="16px" fontWeight="700" className="gold-gradient-text" fontFamily="num" mt={1}>
-                      18 €
+                      $18
                     </Text>
                   </Box>
                 </Flex>

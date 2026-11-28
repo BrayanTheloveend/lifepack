@@ -12,7 +12,7 @@ import { ShimmerProductGrid } from "@/components/ui/Shimmer";
 import { ReassuringError } from "@/components/ui/ReassuringError";
 import { useStore } from "@/store/StoreProvider";
 
-const cats = ["Tout", "Feuilles", "Infusions", "Racines", "Poudres"];
+const cats = ["Tout"];
 
 function OfferTicket({ code, label, min, until }) {
   const [copied, setCopied] = useState(false);
@@ -209,7 +209,7 @@ export default function ShopPage() {
       {/* Offers Section (preserved from original app logic) */}
       {offers.length > 0 && (
         <Box id="offres" borderTopWidth="1px" borderColor="border" bg="bg.subtle" scrollMarginTop="72px">
-          <Box maxW="1440px" mx="auto" px={{ base: 5, md: 12 }} py={{ base: 12, md: 18 }}>
+          <Box maxW="1440px" mx="auto" px={{ base: 5, md: 12 }} py={{ base: 12, md: 16 }}>
             <Flex align="center" gap={2} mb={2}>
               <Sparkles size={16} color="#E5A310" />
               <Text fontSize="12px" fontWeight="700" letterSpacing="0.1em" textTransform="uppercase" color="gold.400">

@@ -4,13 +4,13 @@ export function checkPromo(promo, subtotal, now = new Date()) {
     if (!promo)
         return { ok: false, reason: "Ce code promotionnel n'existe pas." };
     if (!promo.active)
-        return { ok: false, reason: "Cette offre n'est plus active." };
+        return { ok: false, reason: "Cette offre promotionnelle n'est pas active pour le moment." };
     if (new Date(promo.expiresAt).getTime() < now.getTime())
         return { ok: false, reason: "Cette offre a expiré." };
     if (promo.limit !== undefined && promo.uses >= promo.limit)
         return { ok: false, reason: "Cette offre a atteint sa limite d'utilisation." };
     if (subtotal < promo.minSubtotal)
-        return { ok: false, reason: `Cette offre démarre à ${promo.minSubtotal.toLocaleString("fr-FR")} € d'achats.` };
+        return { ok: false, reason: `Cette offre démarre à $${promo.minSubtotal} d'achats.` };
     return { ok: true };
 }
 export function computeTotals(subtotal, promo) {

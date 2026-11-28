@@ -129,18 +129,27 @@ export function StoreProvider({ children }) {
   const upsertPromotion = useCallback(async (p) => {
     setPromotions((l) => upsert(l, p, (x) => x.id === p.id));
     try {
-      await fetch("/api/promotions", {
+      const res = await fetch("/api/promotions", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(p),
       });
+      const json = await res.json();
+      if (json.success && json.data) {
+        setPromotions((l) => upsert(l, json.data, (x) => x.id === p.id || x.id === json.data.id));
+      }
     } catch (e) {
       console.warn("Erreur synchronisation promotion DB:", e);
     }
   }, []);
 
-  const deletePromotion = useCallback((id) => {
+  const deletePromotion = useCallback(async (id) => {
     setPromotions((l) => l.filter((p) => p.id !== id));
+    try {
+      await fetch(`/api/promotions/${id}`, { method: "DELETE" });
+    } catch (e) {
+      console.warn("Erreur suppression promotion DB:", e);
+    }
   }, []);
 
   const addCode = useCallback(async (c) => {

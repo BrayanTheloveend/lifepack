@@ -124,9 +124,7 @@ export default function ProductPage() {
         {/* Left Column: Media Gallery with Gold Accents & Thumbnails */}
         <Box position={{ lg: "sticky" }} top={{ lg: "112px" }}>
           <Box
-            borderWidth="1px"
-            borderColor="rgba(229, 163, 16, 0.45)"
-            borderRadius="xl"
+            
             bg="bg.subtle"
             p={3}
             boxShadow="0 14px 44px rgba(0,0,0,0.6), 0 0 25px rgba(229,163,16,0.08)"
@@ -345,7 +343,7 @@ export default function ProductPage() {
             </Btn>
           </Flex>
           <Text mt={4} fontSize="sm" color="fg.subtle">
-            Origine : {p.origin}. Expédition discrète offerte dès 49 €.
+            Origine : {p.origin}. Expédition discrète offerte dès $49.
           </Text>
 
           <Box mt={10}>
@@ -387,8 +385,8 @@ export default function ProductPage() {
       {/* Associated Products */}
       {more.length > 0 && (
         <Box borderTopWidth="1px" borderColor="border" bg="bg.subtle">
-          <Box maxW="1440px" mx="auto" px={{ base: 5, md: 12 }} py={{ base: 12, md: 18 }}>
-            <Heading as="h2" fontFamily="heading" fontWeight="400" fontSize={{ base: "28px", md: "40px" }} mb={8}>
+          <Box maxW="1440px" mx="auto" px={{ base: 5, md: 12 }} py={{ base: 12, md: 16 }}>
+            <Heading as="h2" fontFamily="heading" fontWeight="400" fontSize={{ base: "28px", md: "40px" }} mb={10}>
               À associer avec cette récolte
             </Heading>
             <Grid templateColumns={{ base: "repeat(1, 1fr)", sm: "repeat(2, 1fr)", lg: "repeat(4, 1fr)" }} gap={6}>

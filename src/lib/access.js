@@ -1,6 +1,6 @@
-// Cookie d'accès à la boutique (posé après saisie d'un code valide).
-// FRONTEND SEULEMENT : quand le backend existera, ce cookie devra être émis
-// par le serveur (httpOnly, signé) après vérification du code.
+// Cookie d'accès à la boutique.
+// Émis côté serveur par /api/referral/validate (httpOnly, sameSite: lax).
+// Conservé également côté client pour compatibilité middleware et lecture synchrone.
 export const ACCESS_COOKIE = "herbaria_access";
 export function grantAccess(days = 30) {
     const maxAge = days * 24 * 60 * 60;

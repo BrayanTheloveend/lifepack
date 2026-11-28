@@ -28,7 +28,7 @@ export default function GateLoginPage() {
     }
   }, [router]);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     const raw = value.trim().toUpperCase();
     if (!raw) {
@@ -40,23 +40,46 @@ export default function GateLoginPage() {
     setLoading(true);
     setError("");
 
-    // Vérification du code auprès du store (configurable dans l'admin)
-    const res = checkCode(raw);
-    if (!res.ok) {
-      setError(res.reason);
-      setShake((n) => n + 1);
-      setLoading(false);
-      return;
+    try {
+      // 1. Validation backend & émission du cookie sécurisé httpOnly
+      const res = await fetch("/api/referral/validate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code: raw }),
+      });
+      const data = await res.json();
+
+      if (!res.ok || !data.ok) {
+        setError(data.reason || "Code invalide.");
+        setShake((n) => n + 1);
+        setLoading(false);
+        return;
+      }
+
+      // Code valide en base, cookie httpOnly posé par le serveur
+      consumeCode(raw);
+      grantAccess();
+      setSuccess(true);
+
+      setTimeout(() => {
+        router.push("/boutique");
+      }, 600);
+    } catch {
+      // Fallback local en cas d'indisponibilité réseau
+      const localCheck = checkCode(raw);
+      if (localCheck.ok) {
+        consumeCode(raw);
+        grantAccess();
+        setSuccess(true);
+        setTimeout(() => {
+          router.push("/boutique");
+        }, 600);
+      } else {
+        setError(localCheck.reason || "Erreur de connexion.");
+        setShake((n) => n + 1);
+        setLoading(false);
+      }
     }
-
-    // Code valide
-    consumeCode(raw);
-    grantAccess();
-    setSuccess(true);
-
-    setTimeout(() => {
-      router.push("/boutique");
-    }, 600);
   };
 
   const handleDemoFill = (demoCode) => {
@@ -181,7 +204,7 @@ export default function GateLoginPage() {
                 setValue(e.target.value.toUpperCase());
                 if (error) setError("");
               }}
-              placeholder="HERBA-2026"
+              placeholder="LIFE-PACK"
               autoComplete="off"
               spellCheck={false}
               h="52px"
@@ -255,7 +278,7 @@ export default function GateLoginPage() {
         </Box>
 
         {/* Suggestions et accès Démo */}
-        <Box mt={6} pt={4} borderTopWidth="1px" borderColor="border.subtle" textAlign="center">
+        {/* <Box mt={6} pt={4} borderTopWidth="1px" borderColor="border.subtle" textAlign="center">
           <Text fontSize="12px" color="fg.subtle" mb={2}>
             Code de démonstration disponible :
           </Text>
@@ -278,9 +301,9 @@ export default function GateLoginPage() {
           >
             {activeCode} (cliquer pour remplir)
           </Box>
-        </Box>
+        </Box> */}
 
-        {/* Raccourci vers la gestion admin des codes */}
+        {/* Raccourci vers la gestion admin des codes
         <Flex justify="center" align="center" gap={1.5} mt={5} pt={3}>
           <Settings size={13} color="#767B73" />
           <NextLink
@@ -296,7 +319,7 @@ export default function GateLoginPage() {
           >
             Gérer les codes d'accès dans le dashboard admin
           </NextLink>
-        </Flex>
+        </Flex> */}
       </Box>
     </Flex>
   );

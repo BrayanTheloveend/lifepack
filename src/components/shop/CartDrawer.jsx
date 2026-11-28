@@ -27,7 +27,7 @@ export function PromoField() {
     return (<Box>
       <Flex gap={2} align="end">
         <Box flex={1}>
-          <TextField label="Code promotionnel" value={code} placeholder="BIENVENUE10" onChange={(e) => { setCode(e.target.value); setMsg(null); }} onKeyDown={(e) => { if (e.key === "Enter") {
+          <TextField label="Code promotionnel" value={code} placeholder="Code privilège" onChange={(e) => { setCode(e.target.value); setMsg(null); }} onKeyDown={(e) => { if (e.key === "Enter") {
         e.preventDefault();
         const r = applyPromo(code);
         setMsg({ ok: r.ok, text: r.message });
@@ -63,12 +63,7 @@ export function CartDrawer() {
           </Text>
           <Btn look="outline" asChild onClick={() => setOpen(false)}><NextLink href="/boutique">Voir la boutique</NextLink></Btn>
         </Flex>) : (<Flex direction="column" gap={6}>
-          {missing > 0 && (<Box borderWidth="1px" borderColor="border" p={4}>
-              <Text fontSize="sm" color="fg.muted" mb={3}>
-                Plus que <Text as="span" color="fg" fontWeight="600">{price(missing)}</Text> pour la livraison offerte.
-              </Text>
-              <Box h="2px" bg="border"><Box h="2px" bg="gold.500" w={`${Math.min(100, (totals.subtotal / FREE_SHIPPING_FROM) * 100)}%`} transition="width .3s"/></Box>
-            </Box>)}
+          
           {lines.map(({ product: p, qty }) => (<Flex key={p.id} gap={4}>
               <Box w="84px" h="104px" flexShrink={0} bg="bg.subtle" borderWidth="1px" borderColor="border" overflow="hidden" position="relative">
                 {p.image ? (

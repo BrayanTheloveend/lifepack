@@ -5,6 +5,7 @@ export async function POST(request) {
   try {
     const body = await request.json();
     const identifier = (body.identifier || "").trim();
+    const password = (body.password || "").trim();
 
     if (!identifier) {
       return NextResponse.json(
@@ -75,6 +76,17 @@ export async function POST(request) {
             message: "Aucun membre ne correspond à cet identifiant. Vérifiez votre e-mail ou code de parrainage.",
           },
           { status: 404 }
+        );
+      }
+
+      // 4. Vérification du mot de passe si le compte en possède un et qu'un mot de passe a été fourni
+      if (password && user.password && user.password.toLowerCase() !== password.toLowerCase()) {
+        return NextResponse.json(
+          {
+            success: false,
+            message: "Mot de passe incorrect. Vous pouvez le retrouver dans l'e-mail de confirmation de votre commande.",
+          },
+          { status: 401 }
         );
       }
 

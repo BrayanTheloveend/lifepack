@@ -23,7 +23,7 @@ const blank = () => ({
   minSubtotal: 0,
   uses: 0,
   expiresAt: "2027-03-31",
-  active: true,
+  active: false,
 });
 
 const valueText = (p) =>
@@ -246,7 +246,7 @@ export default function PromotionsPage() {
               />
               {draft.type !== "shipping" && (
                 <TextField
-                  label={draft.type === "percent" ? "Réduction (%)" : "Montant (€)"}
+                  label={draft.type === "percent" ? "Réduction (%)" : "Montant ($)"}
                   type="number"
                   min={0}
                   value={draft.value || ""}
@@ -257,7 +257,7 @@ export default function PromotionsPage() {
             </Grid>
             <Grid templateColumns="1fr 1fr" gap={4}>
               <TextField
-                label="Montant minimum d'achat (€)"
+                label="Montant minimum d'achat ($)"
                 type="number"
                 min={0}
                 value={draft.minSubtotal || ""}
@@ -270,6 +270,33 @@ export default function PromotionsPage() {
                 onChange={(e) => set("expiresAt", e.target.value)}
               />
             </Grid>
+
+            <Flex
+              justify="space-between"
+              align="center"
+              p={4}
+              borderWidth="1px"
+              borderColor={draft.active ? "gold.500/40" : "border"}
+              borderRadius="sm"
+              bg={draft.active ? "rgba(200, 162, 74, 0.05)" : "bg.subtle"}
+              transition="all .2s"
+            >
+              <Box>
+                <Text fontWeight="600" fontSize="sm">
+                  {draft.active ? "Promotion activée" : "Promotion désactivée"}
+                </Text>
+                <Text fontSize="xs" color="fg.muted">
+                  {draft.active
+                    ? "Les clients peuvent actuellement utiliser ce code au panier et au checkout."
+                    : "Ce code est inactif et ne peut pas être utilisé par les clients."}
+                </Text>
+              </Box>
+              <Toggle
+                on={Boolean(draft.active)}
+                label="Statut d'activation"
+                onChange={(v) => set("active", v)}
+              />
+            </Flex>
           </Flex>
         )}
       </Modal>

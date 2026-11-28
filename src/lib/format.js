@@ -1,10 +1,12 @@
-export const CURRENCY = "€";
-const nf = new Intl.NumberFormat("fr-FR", {
+export const CURRENCY = "$";
+const nf = new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: "USD",
     minimumFractionDigits: 0,
     maximumFractionDigits: 2,
 });
-export const price = (n) => `${nf.format(n)} ${CURRENCY}`;
-export const num = (n) => nf.format(n);
+export const price = (n) => nf.format(n);
+export const num = (n) => new Intl.NumberFormat("en-US").format(n);
 const df = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short", timeZone: "UTC" });
 const dfLong = new Intl.DateTimeFormat("fr-FR", {
     day: "numeric", month: "long", year: "numeric", timeZone: "UTC",

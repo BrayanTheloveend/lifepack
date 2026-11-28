@@ -377,7 +377,7 @@ export function AdminGate({ children }) {
               </Button>
             </form>
 
-            <Box mt={6} pt={5} borderTopWidth="1px" borderColor="border.subtle" textAlign="center">
+            {/* <Box mt={6} pt={5} borderTopWidth="1px" borderColor="border.subtle" textAlign="center">
               <Text fontSize="12px" color="fg.subtle">
                 Identifiants administrateur :
               </Text>
@@ -399,7 +399,7 @@ export function AdminGate({ children }) {
               >
                 Remplir automatiquement
               </Button>
-            </Box>
+            </Box> */}
           </Box>
         </Box>
       </Box>

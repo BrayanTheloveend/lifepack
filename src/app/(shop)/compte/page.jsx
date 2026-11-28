@@ -13,6 +13,7 @@ export default function AccountPage() {
   const { clientUser, loginClient, logoutClient, orders, products, users, codes, updateUser } = useStore();
   const [tab, setTab] = useState("orders");
   const [identifier, setIdentifier] = useState("");
+  const [password, setPassword] = useState("");
   const [loginError, setLoginError] = useState("");
   const [isPending, startTransition] = useTransition();
 
@@ -49,7 +50,7 @@ export default function AccountPage() {
         const res = await fetch("/api/auth/client", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ identifier: val }),
+          body: JSON.stringify({ identifier: val, password: password.trim() }),
         });
         const data = await res.json();
         if (res.ok && data.success && data.user) {
@@ -146,6 +147,46 @@ export default function AccountPage() {
                     setLoginError("");
                   }}
                   placeholder="amina.ndongo@example.com ou AMINA-7K2"
+                  h="48px"
+                  pl={10}
+                  bg="bg.panel"
+                  borderColor={loginError ? "red.500" : "border"}
+                  borderRadius="lg"
+                  _focusVisible={{
+                    borderColor: "gold.500",
+                    boxShadow: "0 0 0 1px {colors.gold.500}",
+                    outline: "none",
+                  }}
+                />
+              </Box>
+            </Box>
+
+            <Box mb={5}>
+              <Flex justify="space-between" align="baseline" mb={2}>
+                <Text fontSize="sm" fontWeight="600" color="fg">
+                  Mot de passe (facultatif si vous utilisez votre code de parrainage)
+                </Text>
+              </Flex>
+              <Box position="relative">
+                <Box
+                  position="absolute"
+                  left={3.5}
+                  top="50%"
+                  transform="translateY(-50%)"
+                  color="gold.400"
+                  pointerEvents="none"
+                  zIndex={1}
+                >
+                  <Key size={16} />
+                </Box>
+                <Input
+                  type="password"
+                  value={password}
+                  onChange={(e) => {
+                    setPassword(e.target.value);
+                    setLoginError("");
+                  }}
+                  placeholder="Reçu par e-mail lors de votre commande"
                   h="48px"
                   pl={10}
                   bg="bg.panel"

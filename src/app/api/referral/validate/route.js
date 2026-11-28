@@ -1,6 +1,21 @@
-import { NextResponse } from "next/navigation";
+import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { codes as fallbackCodes } from "@/data/codes";
+import { ACCESS_COOKIE } from "@/lib/access";
+
+function createSuccessResponse(payload) {
+  const response = NextResponse.json(payload);
+  response.cookies.set({
+    name: ACCESS_COOKIE,
+    value: "1",
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    maxAge: 30 * 24 * 60 * 60, // 30 jours
+    path: "/",
+  });
+  return response;
+}
 
 export async function POST(request) {
   try {
@@ -49,7 +64,7 @@ export async function POST(request) {
         data: { uses: { increment: 1 } },
       });
 
-      return NextResponse.json({
+      return createSuccessResponse({
         ok: true,
         message: "Accès privilégié déverrouillé !",
         code: updated.code,
@@ -78,7 +93,7 @@ export async function POST(request) {
       );
     }
 
-    return NextResponse.json({
+    return createSuccessResponse({
       ok: true,
       message: "Accès privilégié déverrouillé !",
       code: found.code,
@@ -91,4 +106,18 @@ export async function POST(request) {
       { status: 500 }
     );
   }
+}
+
+export async function DELETE() {
+  const response = NextResponse.json({ success: true, message: "Accès révoqué." });
+  response.cookies.set({
+    name: ACCESS_COOKIE,
+    value: "",
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    maxAge: 0,
+    path: "/",
+  });
+  return response;
 }

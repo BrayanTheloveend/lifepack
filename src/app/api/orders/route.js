@@ -1,4 +1,4 @@
-import { NextResponse } from "next/navigation";
+import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { computeTotals } from "@/lib/pricing";
 import { sendOrderConfirmationEmail } from "@/lib/mail";
@@ -39,7 +39,11 @@ export async function GET(request) {
 export async function POST(request) {
   try {
     const body = await request.json();
-    const { userId, email, name, phone, lines, promoCode, city, address, note, payment } = body;
+    const { userId, email, name, phone, lines, promoCode, city, address, note, payment, shippingMethod } = body;
+
+    const isOvernight = shippingMethod === "overnight" || (typeof shippingMethod === "string" && shippingMethod.toLowerCase().includes("overnight"));
+    const extraShipping = isOvernight ? 55 : 0;
+    const shippingLabel = isOvernight ? "Overnight Shipping (+$55)" : "Regular Delivery (USPS/UPS)";
 
     if (!lines || lines.length === 0) {
       return NextResponse.json(
@@ -97,6 +101,8 @@ export async function POST(request) {
       }
 
       const totals = computeTotals(subtotal, promo);
+      const finalShipping = totals.shipping + extraShipping;
+      const finalTotal = Math.max(0, totals.subtotal - totals.discount + finalShipping);
 
       // 3. Génération du numéro de commande incrémental (ex: HB-1048)
       const lastOrder = await prisma.order.findFirst({
@@ -130,6 +136,7 @@ export async function POST(request) {
         }
 
         // Créer la commande et ses lignes
+        const orderNote = note || `[Livraison : ${shippingLabel}]`;
         return tx.order.create({
           data: {
             orderNumber,
@@ -137,14 +144,14 @@ export async function POST(request) {
             status: "À préparer",
             subtotal: totals.subtotal,
             discount: totals.discount,
-            shipping: totals.shipping,
-            total: totals.total,
+            shipping: finalShipping,
+            total: finalTotal,
             promoCode: promo?.code || null,
             payment: payment || "Carte bancaire",
             paid: payment === "Carte bancaire",
             city,
             address,
-            note: note || null,
+            note: orderNote,
             items: {
               create: orderItemsData,
             },
@@ -157,28 +164,68 @@ export async function POST(request) {
         });
       });
 
-      // 5. Envoi du mail de confirmation avec Nodemailer
+      // 5. Envoi du mail de confirmation avec Nodemailer et création éventuelle du compte avec mot de passe
       let clientUser = null;
-      if (userId && userId !== "guest") {
-        clientUser = await prisma.user.findUnique({ where: { id: userId } }).catch(() => null);
+      let generatedPassword = null;
+      const targetEmail = (email || body.email || "").trim().toLowerCase();
+
+      if (targetEmail) {
+        clientUser = await prisma.user.findFirst({
+          where: { email: { equals: targetEmail, mode: "insensitive" } },
+        });
+
+        if (!clientUser) {
+          // Création automatique du compte client et génération du mot de passe
+          generatedPassword = "HERBA-" + Math.floor(1000 + Math.random() * 9000);
+          clientUser = await prisma.user.create({
+            data: {
+              name: name || "Client Herbaria",
+              email: targetEmail,
+              phone: phone || null,
+              city: city || null,
+              address: address || null,
+              password: generatedPassword,
+              role: "CLIENT",
+            },
+          });
+          // Lier la commande au nouveau compte client
+          await prisma.order.update({
+            where: { id: order.id },
+            data: { userId: clientUser.id },
+          });
+        } else if (!clientUser.password) {
+          // Génération d'un mot de passe pour compte existant
+          generatedPassword = "HERBA-" + Math.floor(1000 + Math.random() * 9000);
+          clientUser = await prisma.user.update({
+            where: { id: clientUser.id },
+            data: { password: generatedPassword },
+          });
+        }
       }
+
       if (!clientUser) {
-        clientUser = { name: name || "Client Herbaria", email: email || body.email, phone };
-      } else if (email && !clientUser.email) {
-        clientUser.email = email;
+        clientUser = { name: name || "Client Herbaria", email: targetEmail, phone };
       }
 
       try {
         await sendOrderConfirmationEmail({
-          order,
+          order: {
+            ...order,
+            shippingMethod: shippingLabel,
+          },
           user: clientUser,
           items: order.items,
+          clientPassword: generatedPassword,
         });
       } catch (mailErr) {
         console.warn("Avertissement envoi mail commande:", mailErr.message);
       }
 
-      return NextResponse.json({ success: true, data: order }, { status: 201 });
+      return NextResponse.json({
+        success: true,
+        data: order,
+        accountCreated: Boolean(generatedPassword),
+      }, { status: 201 });
     }
 
     // Mode simulation si DB non configurée

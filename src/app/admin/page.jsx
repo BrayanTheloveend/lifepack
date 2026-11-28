@@ -76,20 +76,20 @@ export default function AdminHome() {
       </Grid>
 
       <Grid templateColumns={{ base: "1fr", xl: "minmax(0,2fr) minmax(0,1fr)" }} gap={4} mb={8}>
-        <Box borderWidth="1px" borderColor="border" bg="bg.subtle" p={6}>
-          <Heading as="h2" fontFamily="heading" fontWeight="500" fontSize="22px" mb={4}>Ventes des 14 derniers jours</Heading>
+        <Box borderWidth="1px" borderColor="border" bg="bg.panel" borderRadius="lg" p={6} boxShadow="0 2px 10px rgba(0,0,0,0.03)">
+          <Heading as="h2" fontFamily="heading" fontWeight="600" fontSize="22px" mb={4} color="fg">Ventes des 14 derniers jours</Heading>
           <SalesChart data={s.chart}/>
         </Box>
-        <Box borderWidth="1px" borderColor="border" bg="bg.subtle" p={6}>
-          <Heading as="h2" fontFamily="heading" fontWeight="500" fontSize="22px" mb={4}>À traiter</Heading>
+        <Box borderWidth="1px" borderColor="border" bg="bg.panel" borderRadius="lg" p={6} boxShadow="0 2px 10px rgba(0,0,0,0.03)">
+          <Heading as="h2" fontFamily="heading" fontWeight="600" fontSize="22px" mb={4} color="fg">À traiter</Heading>
           <Flex direction="column" gap={3} fontSize="sm">
-            <Flex justify="space-between"><Text color="fg.muted">Commandes à préparer</Text><Text fontWeight="600">{s.todo}</Text></Flex>
-            <Flex justify="space-between"><Text color="fg.muted">Produits en stock faible</Text><Text fontWeight="600">{s.low.length}</Text></Flex>
+            <Flex justify="space-between"><Text color="fg.muted">Commandes à préparer</Text><Text fontWeight="700" color="fg">{s.todo}</Text></Flex>
+            <Flex justify="space-between"><Text color="fg.muted">Produits en stock faible</Text><Text fontWeight="700" color="fg">{s.low.length}</Text></Flex>
           </Flex>
           {s.low.length > 0 && (<Box mt={4} pt={4} borderTopWidth="1px" borderColor="border">
-              {s.low.slice(0, 4).map((p) => (<Flex key={p.id} justify="space-between" fontSize="sm" py={1}>
-                  <Text>{p.name}</Text>
-                  <Text color={p.stock === 0 ? "#E88A82" : "gold.300"}>{p.stock} restant{p.stock > 1 ? "s" : ""}</Text>
+              {s.low.slice(0, 4).map((p) => (<Flex key={p.id} justify="space-between" fontSize="sm" py={1.5}>
+                  <Text color="fg" fontWeight="500">{p.name}</Text>
+                  <Text color={p.stock === 0 ? "#DC2626" : "#B87A04"} fontWeight="700">{p.stock} restant{p.stock > 1 ? "s" : ""}</Text>
                 </Flex>))}
             </Box>)}
         </Box>
@@ -98,8 +98,8 @@ export default function AdminHome() {
       <Grid templateColumns={{ base: "1fr", xl: "minmax(0,2fr) minmax(0,1fr)" }} gap={4}>
         <Box>
           <Flex justify="space-between" align="baseline" mb={3}>
-            <Heading as="h2" fontFamily="heading" fontWeight="500" fontSize="22px">Dernières commandes</Heading>
-            <Box asChild fontSize="sm" color="gold.300"><NextLink href="/admin/commandes">Tout voir</NextLink></Box>
+            <Heading as="h2" fontFamily="heading" fontWeight="600" fontSize="22px" color="fg">Dernières commandes</Heading>
+            <Box asChild fontSize="sm" color="gold.600" fontWeight="600" _hover={{ color: "gold.500" }}><NextLink href="/admin/commandes">Tout voir</NextLink></Box>
           </Flex>
           <DataTable rows={recent} rowKey={(o) => o.id} columns={[
             { key: "id", header: "Commande", render: (o) => <Text fontWeight="600">{o.id}</Text> },
@@ -110,18 +110,18 @@ export default function AdminHome() {
         ]}/>
         </Box>
         <Box>
-          <Heading as="h2" fontFamily="heading" fontWeight="500" fontSize="22px" mb={3}>Plantes les plus vendues</Heading>
-          <Box borderWidth="1px" borderColor="border" bg="bg.subtle">
-            {s.top.map(({ product: p, qty }, i) => p && (<Flex key={p.id} align="center" gap={4} p={4} borderTopWidth={i ? "1px" : 0} borderColor="border">
-                <Box w="40px" h="50px" borderWidth="1px" borderColor="border" overflow="hidden" position="relative" bg="bg.subtle" flexShrink={0}>
+          <Heading as="h2" fontFamily="heading" fontWeight="600" fontSize="22px" mb={3} color="fg">Plantes les plus vendues</Heading>
+          <Box borderWidth="1px" borderColor="border" bg="bg.panel" borderRadius="lg" overflow="hidden" boxShadow="0 2px 10px rgba(0,0,0,0.03)">
+            {s.top.map(({ product: p, qty }, i) => p && (<Flex key={p.id} align="center" gap={4} p={4} borderTopWidth={i ? "1px" : 0} borderColor="border" _hover={{ bg: "bg.muted" }}>
+                <Box w="40px" h="50px" borderWidth="1px" borderColor="border" borderRadius="md" overflow="hidden" position="relative" bg="bg.subtle" flexShrink={0}>
                   {p.image ? (
                     <Box as="img" src={p.image} alt={p.name} w="full" h="full" objectFit="cover" />
                   ) : (
                     <Box w="full" h="full" bg="bg.subtle" />
                   )}
                 </Box>
-                <Text flex={1} fontFamily="heading" fontSize="19px">{p.name}</Text>
-                <Text fontSize="sm" color="fg.muted">{qty} vendu{qty > 1 ? "s" : ""}</Text>
+                <Text flex={1} fontFamily="heading" fontSize="17px" fontWeight="600" color="fg">{p.name}</Text>
+                <Text fontSize="sm" color="fg.muted" fontWeight="600">{qty} vendu{qty > 1 ? "s" : ""}</Text>
               </Flex>))}
           </Box>
         </Box>

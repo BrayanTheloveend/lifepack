@@ -26,19 +26,23 @@ export function ProductCard({ product: p }) {
       display="flex"
       flexDirection="column"
       bg="bg.panel"
-      borderRadius="none"
+      borderRadius="xl"
+      borderWidth="1px"
+      borderColor="border"
+      p={{ base: 3.5, sm: 4 }}
+      boxShadow="0 2px 8px rgba(0, 0, 0, 0.03)"
       overflow="hidden"
       transition="all 0.3s cubic-bezier(0.16, 1, 0.3, 1)"
       _hover={{
-        borderColor: "rgba(229, 163, 16, 0.4)",
-        boxShadow: "0 12px 30px rgba(0,0,0,0.55), 0 0 20px rgba(229,163,16,0.06)",
+        borderColor: "gold.400",
+        boxShadow: "0 12px 26px rgba(0, 0, 0, 0.08), 0 0 20px rgba(229, 163, 16, 0.12)",
         transform: "translateY(-3px)",
       }}
       role="group"
     >
       <NextLink href={`/boutique/${p.slug}`} aria-label={`${p.name}, voir la fiche`}>
         {/* Clean Photographic Image (Minimalist Landscape, like the Reference) */}
-        <Box position="relative" w="full" pt="68%" bg="#070807" overflow="hidden">
+        <Box position="relative" w="full" pt="68%" bg="bg.subtle" borderRadius="lg" overflow="hidden">
           {p.image ? (
             <Box
               as="img"
@@ -135,16 +139,21 @@ export function ProductCard({ product: p }) {
             w="full"
             h="46px"
             mt={5}
-            borderRadius="none"
-            bg={added ? "rgba(134, 207, 162, 0.1)" : "rgba(10, 13, 10, 0.55)"}
-            backdropFilter="blur(8px)"
+            borderRadius="md"
+            bg={
+              added
+                ? "rgba(134, 207, 162, 0.15)"
+                : soldOut
+                ? "bg.subtle"
+                : "#0F130F"
+            }
             borderWidth="1px"
             borderColor={
               added
                 ? "#86CFA2"
                 : soldOut
                 ? "border"
-                : "rgba(229, 163, 16, 0.45)"
+                : "rgba(229, 163, 16, 0.55)"
             }
             fontSize="12.5px"
             fontWeight="700"
@@ -158,14 +167,14 @@ export function ProductCard({ product: p }) {
             _hover={
               !soldOut && !added
                 ? {
-                    borderColor: "gold.400",
-                    bg: "rgba(229, 163, 16, 0.08)",
-                    boxShadow: "0 0 20px rgba(229, 163, 16, 0.22), inset 0 0 14px rgba(229, 163, 16, 0.05)",
+                    borderColor: "gold.300",
+                    bg: "#181D18",
+                    boxShadow: "0 4px 16px rgba(0, 0, 0, 0.18)",
                     transform: "translateY(-1px)",
                   }
                 : undefined
             }
-            _disabled={{ opacity: 0.35, cursor: "not-allowed", borderColor: "border" }}
+            _disabled={{ opacity: 0.45, cursor: "not-allowed", borderColor: "border" }}
           >
             {added ? (
               <Flex align="center" gap={1.5} color="#86CFA2">

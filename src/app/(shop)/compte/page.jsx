@@ -102,7 +102,7 @@ export default function AccountPage() {
         <Box
           borderWidth="1px"
           borderColor="rgba(229, 163, 16, 0.25)"
-          bg="rgba(14, 18, 14, 0.85)"
+          bg="white"
           backdropFilter="blur(16px)"
           borderRadius="2xl"
           p={{ base: 6, sm: 8 }}
@@ -131,7 +131,7 @@ export default function AccountPage() {
                     setIdentifier(e.target.value);
                     setLoginError("");
                   }}
-                  placeholder="amina.ndongo@example.com ou AMINA-7K2"
+                  placeholder="amina.ndongo@example.com"
                   h="48px"
                   pl={10}
                   bg="bg.panel"
@@ -149,7 +149,7 @@ export default function AccountPage() {
             <Box mb={5}>
               <Flex justify="space-between" align="baseline" mb={2}>
                 <Text fontSize="sm" fontWeight="600" color="fg">
-                  Mot de passe (facultatif si vous utilisez votre code de parrainage)
+                  Mot de passe
                 </Text>
               </Flex>
               <Box position="relative">
@@ -201,7 +201,7 @@ export default function AccountPage() {
               letterSpacing="0.04em"
               textTransform="uppercase"
               bg="linear-gradient(135deg, #FFF0B3 0%, #F7CE55 35%, #E5A310 70%, #B87D05 100%)"
-              color="#050605"
+              color="#181C18"
               boxShadow="0 4px 18px rgba(229, 163, 16, 0.35)"
               _hover={{
                 bg: "linear-gradient(135deg, #FFF6D1 0%, #FADB73 35%, #F0AE1A 70%, #C48708 100%)",
@@ -213,7 +213,21 @@ export default function AccountPage() {
             </Button>
           </form>
 
-          
+          {/* Contact Assistance */}
+          <Box mt={6} pt={6} borderTopWidth="1px" borderColor="border" textAlign="center">
+            <Text fontSize="12.5px" color="fg.subtle">
+              Besoin d'assistance avec votre compte ou vos commandes ?
+            </Text>
+            <HStack justify="center" gap={4} mt={2} fontSize="13px" fontWeight="600" wrap="wrap">
+              <Box as="a" href="mailto:Lifepacks44@gmail.com" color="gold.600" _hover={{ textDecoration: "underline" }}>
+                ✉ Lifepacks44@gmail.com
+              </Box>
+              <Text color="fg.subtle">·</Text>
+              <Box as="a" href="tel:+13512295271" color="fg" _hover={{ color: "gold.500" }}>
+                ✆ +1 (351) 229-5271
+              </Box>
+            </HStack>
+          </Box>
         </Box>
       </Box>
     );

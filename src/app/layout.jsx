@@ -5,7 +5,7 @@ export const metadata = {
   description: "Boutique privée de plantes médicinales. Accès sur parrainage.",
 };
 
-export const viewport = { themeColor: "#050605" };
+export const viewport = { themeColor: "#F4EFE6" };
 
 export default function RootLayout({ children }) {
   return (

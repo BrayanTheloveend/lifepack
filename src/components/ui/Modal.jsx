@@ -23,7 +23,7 @@ export function Modal({
             w="92vw"
             maxH="88vh"
             overflowY="auto"
-            bg="#0c100c"
+            bg="bg.panel"
             borderWidth="1px"
             borderColor="rgba(229, 163, 16, 0.3)"
             boxShadow="0 25px 60px rgba(0, 0, 0, 0.75), 0 0 35px rgba(229, 163, 16, 0.08)"

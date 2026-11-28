@@ -1,15 +1,19 @@
 import { users } from "./users.js";
-// Codes personnels des membres + quelques codes émis par l'administration.
+
+// Un code unique par utilisateur (contrainte @unique sur userId)
 const personal = users.map((u, i) => ({
-    code: u.code,
-    ownerId: u.id,
-    uses: users.filter((x) => x.sponsorId === u.id).length,
-    limit: 5,
-    createdAt: u.joinedAt,
-    status: i === 7 ? "Révoqué" : "Actif",
+  code: u.code,
+  ownerId: u.id,
+  uses: users.filter((x) => x.sponsorId === u.id).length,
+  limit: 10,
+  createdAt: u.joinedAt,
+  status: "Actif",
 }));
+
+// Codes généraux / publics (ownerId = null pour ne pas enfreindre l'unicité de userId)
 export const codes = [
-    { code: "HERBA-2026", ownerId: null, uses: 3, limit: 50, createdAt: "2026-08-01", status: "Actif" },
-    { code: "FONDATEURS", ownerId: null, uses: 1, limit: 10, createdAt: "2026-08-01", status: "Actif" },
-    ...personal,
+  { code: "LIFEPACK-2026", ownerId: null, uses: 4, limit: 100, createdAt: "2026-01-01", status: "Actif" },
+  { code: "HERBA-2026", ownerId: null, uses: 6, limit: 100, createdAt: "2026-01-01", status: "Actif" },
+  { code: "VIP-420", ownerId: null, uses: 2, limit: 50, createdAt: "2026-01-01", status: "Actif" },
+  ...personal,
 ];

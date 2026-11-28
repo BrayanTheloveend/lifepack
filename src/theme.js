@@ -27,7 +27,7 @@ const config = defineConfig({
             left: "20%",
             width: "60vw",
             height: "50vh",
-            background: "radial-gradient(ellipse at center, rgba(229, 163, 16, 0.07) 0%, rgba(229, 163, 16, 0.02) 45%, transparent 70%)",
+            background: "radial-gradient(ellipse at center, rgba(184, 122, 4, 0.08) 0%, rgba(184, 122, 4, 0.02) 45%, transparent 70%)",
             filter: "blur(70px)",
             pointerEvents: "none",
             zIndex: 0,
@@ -39,14 +39,14 @@ const config = defineConfig({
             right: "-10%",
             width: "55vw",
             height: "60vh",
-            background: "radial-gradient(ellipse at center, rgba(34, 85, 46, 0.08) 0%, rgba(229, 163, 16, 0.025) 40%, transparent 70%)",
+            background: "radial-gradient(ellipse at center, rgba(46, 89, 58, 0.07) 0%, rgba(184, 122, 4, 0.02) 40%, transparent 70%)",
             filter: "blur(90px)",
             pointerEvents: "none",
             zIndex: 0,
         },
-        "::selection": { bg: "gold.500", color: "black" },
+        "::selection": { bg: "gold.500", color: "#F4EFE6" },
         "*:focus-visible": {
-            outline: "2px solid {colors.gold.400}",
+            outline: "2px solid {colors.gold.500}",
             outlineOffset: "2px",
         },
         ".font-num": {
@@ -114,24 +114,24 @@ const config = defineConfig({
         semanticTokens: {
             colors: {
                 bg: {
-                    DEFAULT: { value: "#050605" },
-                    subtle: { value: "#0A0D0A" },
-                    muted: { value: "#111411" },
-                    panel: { value: "#0D100D" },
-                    emphasized: { value: "#171B17" },
-                    inverted: { value: "#F5F0E6" },
+                    DEFAULT: { value: "#F5F0E6" },     // Warm luxury beige background
+                    subtle: { value: "#EAE3D5" },      // Deeper beige for contrast areas
+                    muted: { value: "#DFD6C4" },       // Muted beige for hover
+                    panel: { value: "#FFFFFF" },       // PURE CRISP WHITE for cards, tables, panels!
+                    emphasized: { value: "#D5CBB9" },  // Accent beige
+                    inverted: { value: "#0F130F" },    // Deep rich black
                 },
                 fg: {
-                    DEFAULT: { value: "#F5F0E6" },
-                    muted: { value: "#ABA69A" },
-                    subtle: { value: "#767B73" },
-                    inverted: { value: "#050605" },
+                    DEFAULT: { value: "#0D110D" },     // CRISP DEEP BLACK - maximum readability!
+                    muted: { value: "#384037" },       // Rich dark slate-olive for subtitles & descriptions
+                    subtle: { value: "#616B5F" },      // Medium dark for captions & hints
+                    inverted: { value: "#FFFFFF" },    // Pure white on dark backgrounds
                 },
                 border: {
-                    DEFAULT: { value: "#20251F" },
-                    muted: { value: "#141713" },
-                    subtle: { value: "#141713" },
-                    emphasized: { value: "#343B33" },
+                    DEFAULT: { value: "#DCD4C5" },     // Refined warm border
+                    muted: { value: "#EAE3D5" },       // Subtle border
+                    subtle: { value: "rgba(0, 0, 0, 0.06)" },
+                    emphasized: { value: "#BDB09B" },  // Prominent border
                 },
             },
         },

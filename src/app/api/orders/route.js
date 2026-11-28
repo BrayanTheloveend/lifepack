@@ -179,7 +179,7 @@ export async function POST(request) {
           generatedPassword = "HERBA-" + Math.floor(1000 + Math.random() * 9000);
           clientUser = await prisma.user.create({
             data: {
-              name: name || "Client Herbaria",
+              name: name || "Client Lifepack",
               email: targetEmail,
               phone: phone || null,
               city: city || null,
@@ -204,7 +204,7 @@ export async function POST(request) {
       }
 
       if (!clientUser) {
-        clientUser = { name: name || "Client Herbaria", email: targetEmail, phone };
+        clientUser = { name: name || "Client Lifepack", email: targetEmail, phone };
       }
 
       try {

@@ -146,7 +146,7 @@ export function AdminGate({ children }) {
               <Box
                 as="img"
                 src="/assets/logo.png"
-                alt="Logo Herbaria"
+                alt="Logo Lifepack"
                 w="52px"
                 h="52px"
                 objectFit="contain"
@@ -297,7 +297,7 @@ export function AdminGate({ children }) {
                       setEmail(e.target.value);
                       setError("");
                     }}
-                    placeholder="admin@herbaria.com"
+                    placeholder="admin@Lifepack.com"
                     h="46px"
                     pl={10}
                     bg="bg.panel"
@@ -382,7 +382,7 @@ export function AdminGate({ children }) {
                 Identifiants administrateur :
               </Text>
               <Text fontSize="12px" color="gold.400" fontFamily="num" mt={0.5}>
-                admin@herbaria.com &nbsp;•&nbsp; admin2026
+                admin@Lifepack.com &nbsp;•&nbsp; admin2026
               </Text>
               <Button
                 variant="plain"
@@ -392,7 +392,7 @@ export function AdminGate({ children }) {
                 _hover={{ color: "gold.300" }}
                 mt={2}
                 onClick={() => {
-                  setEmail("admin@herbaria.com");
+                  setEmail("admin@Lifepack.com");
                   setPassword("admin2026");
                   setError("");
                 }}

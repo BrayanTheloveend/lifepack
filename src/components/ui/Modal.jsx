@@ -1,8 +1,8 @@
 "use client";
-import { Box, CloseButton, Dialog, Heading, Portal } from "@chakra-ui/react";
+import { Box, CloseButton, Dialog, Heading, Portal, Text } from "@chakra-ui/react";
 
 /**
- * Modal / Dialog classique centré à l'écran avec thème sombre Herbaria
+ * Modal / Dialog classique centré à l'écran avec thème sombre Lifepack
  */
 export function Modal({
   open,

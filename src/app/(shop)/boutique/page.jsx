@@ -94,9 +94,6 @@ export default function ShopPage() {
         <Box maxW="1440px" mx="auto" px={{ base: 5, md: 12 }} py={{ base: 12, md: 18 }}>
           <HStack gap={2} mb={2.5}>
             <Box w="6px" h="6px" borderRadius="full" bg="gold.500" boxShadow="0 0 8px #E5A310" />
-            <Text fontSize="xs" textTransform="uppercase" letterSpacing="0.12em" color="gold.400" fontWeight="600">
-              Herboristerie Confidentielle
-            </Text>
           </HStack>
           <Heading
             as="h1"
@@ -106,7 +103,7 @@ export default function ShopPage() {
             lineHeight="1.05"
             letterSpacing="-0.02em"
           >
-            La sélection des récoltes.
+            La sélection des couches.
           </Heading>
           <Text mt={4} maxW="54ch" color="fg.muted" fontSize="md" lineHeight="1.7">
             Des plantes récoltées à la main en petits lots de terroir, séchées sous ombrage et expédiées sous pli discret en 48 heures aux membres.

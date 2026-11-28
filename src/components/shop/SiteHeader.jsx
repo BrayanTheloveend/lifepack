@@ -68,7 +68,7 @@ export function SiteHeader() {
               mr={2}
             >
               <Text as="span" color="fg.subtle">Direct :</Text>
-              <Text as="span" color="fg">+1 (351) 229-5271</Text>
+              <Text as="span" color="fg">+1 (530) 3220312</Text>
             </Box>
             <Box
               asChild

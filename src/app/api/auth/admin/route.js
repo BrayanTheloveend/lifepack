@@ -17,14 +17,10 @@ export async function POST(request) {
     const cleanPass = (password || "").trim();
 
     const expectedPass = process.env.ADMIN_PASSWORD || "admin2026";
-    const defaultAdminEmail = (process.env.ADMIN_EMAIL || "admin@herbaria.com").toLowerCase();
+
 
     let isValid = false;
 
-    // 1. Vérification contre identifiants par défaut ou variables d'environnement
-    if ((cleanEmail === defaultAdminEmail || cleanEmail === "admin") && cleanPass === expectedPass) {
-      isValid = true;
-    }
 
     // 2. Vérification contre la base de données Supabase (utilisateurs avec rôle ADMIN)
     if (!isValid && process.env.DATABASE_URL) {

@@ -12,24 +12,13 @@ async function main() {
     process.env.DATABASE_URL.includes("[YOUR-PROJECT-REF]") ||
     process.env.DATABASE_URL.includes("[YOUR-PASSWORD]")
   ) {
-    console.error(`
-⚠️  DATABASE_URL non configurée dans le fichier .env !
-
-Pour initialiser votre base de données Supabase :
-1. Ouvrez votre projet Supabase (https://supabase.com/dashboard)
-2. Allez dans Project Settings > Database > Connection string (URI)
-3. Renseignez votre DATABASE_URL et DIRECT_URL dans le fichier .env
-4. Créez d'abord les tables avec :
-   npx prisma db push
-5. Lancez ensuite le seed avec :
-   npm run db:seed
-`);
+    console.error(`⚠️ DATABASE_URL non configurée dans le fichier .env !`);
     process.exit(1);
   }
 
   console.log("🌱 Début de l'initialisation de la base de données Supabase...");
 
-  // 1. Nettoyage ordonné
+  // 1. Nettoyage ordonné des tables
   await prisma.orderItem.deleteMany();
   await prisma.order.deleteMany();
   await prisma.productMedia.deleteMany();
@@ -40,7 +29,7 @@ Pour initialiser votre base de données Supabase :
 
   console.log("✨ Tables nettoyées avec succès.");
 
-  // 2. Insertion des utilisateurs
+  // 2. Insertion des utilisateurs (Comptes Administrateurs & Membres)
   const userMap = new Map();
   for (const u of users) {
     const created = await prisma.user.create({
@@ -48,19 +37,20 @@ Pour initialiser votre base de données Supabase :
         id: u.id,
         name: u.name,
         email: u.email,
+        password: u.password || "admin2026",
         phone: u.phone,
         city: u.city,
         role: u.role || "CLIENT",
-        joinedAt: new Date(u.joinedAt),
+        joinedAt: new Date(u.joinedAt || Date.now()),
       },
     });
     userMap.set(u.id, created);
   }
-  console.log(`✅ ${users.length} utilisateurs insérés.`);
+  console.log(`✅ ${users.length} utilisateurs (dont comptes Admin) insérés.`);
 
   // 3. Liaison du parrainage entre utilisateurs
   for (const u of users) {
-    if (u.sponsorId) {
+    if (u.sponsorId && userMap.has(u.sponsorId)) {
       await prisma.user.update({
         where: { id: u.id },
         data: { sponsorId: u.sponsorId },
@@ -68,14 +58,18 @@ Pour initialiser votre base de données Supabase :
     }
   }
 
-  // 4. Insertion des codes de parrainage
+  // 4. Insertion des codes de parrainage (en garantissant l'unicité de userId)
+  const usedUserIds = new Set();
   for (const c of codes) {
+    const targetUserId = c.ownerId && userMap.has(c.ownerId) && !usedUserIds.has(c.ownerId) ? c.ownerId : null;
+    if (targetUserId) usedUserIds.add(targetUserId);
+
     await prisma.referralCode.create({
       data: {
         code: c.code,
-        userId: c.ownerId || null,
+        userId: targetUserId,
         uses: c.uses || 0,
-        limit: c.limit || 3,
+        limit: c.limit || 10,
         status: c.status || "Actif",
       },
     });
@@ -101,7 +95,8 @@ Pour initialiser votre base de données Supabase :
   }
   console.log(`✅ ${promotions.length} promotions insérées.`);
 
-  // 6. Insertion des produits et de leur galerie média (photos et vidéos)
+  // 6. Insertion des produits de cannabis & galeries médias
+  const createdProducts = [];
   for (const p of products) {
     const createdProduct = await prisma.product.create({
       data: {
@@ -110,7 +105,7 @@ Pour initialiser votre base de données Supabase :
         name: p.name,
         latin: p.latin,
         category: p.category,
-        kind: p.kind || "pinnate",
+        kind: p.kind || "flower",
         price: p.price,
         comparePrice: p.comparePrice || null,
         weight: p.weight,
@@ -126,6 +121,7 @@ Pour initialiser votre base de données Supabase :
         precautions: p.precautions,
       },
     });
+    createdProducts.push(createdProduct);
 
     if (p.media && p.media.length > 0) {
       for (let i = 0; i < p.media.length; i++) {
@@ -143,9 +139,80 @@ Pour initialiser votre base de données Supabase :
       }
     }
   }
-  console.log(`✅ ${products.length} produits avec leurs galeries (images et vidéos) insérés.`);
+  console.log(`✅ ${products.length} produits de cannabis artisanaux avec galeries insérés.`);
 
-  console.log("🎉 Initialisation terminée avec succès !");
+  // 7. Insertion de commandes initiales pour activer le dashboard
+  const sampleClient = users.find((u) => u.role === "CLIENT") || users[0];
+  if (createdProducts.length >= 3) {
+    const sampleOrders = [
+      {
+        orderNumber: "HB-1048",
+        userId: sampleClient.id,
+        status: "Livrée",
+        subtotal: 135,
+        discount: 10,
+        shipping: 0,
+        total: 125,
+        payment: "USDT",
+        paid: true,
+        city: sampleClient.city,
+        address: "742 Evergreen Terrace",
+        note: "[Livraison : Regular Delivery (USPS/UPS)] Discreet vacuum-sealed package",
+        items: [
+          { productId: createdProducts[0].id, qty: 2, price: createdProducts[0].price },
+          { productId: createdProducts[1].id, qty: 1, price: createdProducts[1].price },
+        ],
+      },
+      {
+        orderNumber: "HB-1049",
+        userId: sampleClient.id,
+        status: "À préparer",
+        subtotal: 175,
+        discount: 0,
+        shipping: 55,
+        total: 230,
+        payment: "BTC",
+        paid: true,
+        city: "Denver, CO",
+        address: "1600 Aspen Blvd",
+        note: "[Livraison : Overnight Shipping (+$55)] High priority next day delivery",
+        items: [
+          { productId: createdProducts[2].id, qty: 1, price: createdProducts[2].price },
+          { productId: createdProducts[5].id, qty: 1, price: createdProducts[5].price },
+          { productId: createdProducts[6].id, qty: 1, price: createdProducts[6].price },
+        ],
+      },
+    ];
+
+    for (const o of sampleOrders) {
+      await prisma.order.create({
+        data: {
+          orderNumber: o.orderNumber,
+          userId: o.userId,
+          status: o.status,
+          subtotal: o.subtotal,
+          discount: o.discount,
+          shipping: o.shipping,
+          total: o.total,
+          payment: o.payment,
+          paid: o.paid,
+          city: o.city,
+          address: o.address,
+          note: o.note,
+          items: {
+            create: o.items.map((it) => ({
+              productId: it.productId,
+              qty: it.qty,
+              price: it.price,
+            })),
+          },
+        },
+      });
+    }
+    console.log(`✅ ${sampleOrders.length} commandes initiales insérées.`);
+  }
+
+  console.log("🎉 Initialisation complète terminée avec succès !");
 }
 
 main()

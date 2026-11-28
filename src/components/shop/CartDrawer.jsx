@@ -56,6 +56,20 @@ export function CartDrawer() {
           <Btn asChild w="full" h="52px" onClick={() => setOpen(false)}>
             <NextLink href="/commande">Passer la commande</NextLink>
           </Btn>
+          <Box pt={3} mt={2} textAlign="center">
+            <Text fontSize="11.5px" color="fg.subtle">
+              Une question avant de commander ?
+            </Text>
+            <Flex justify="center" gap={3} mt={1} fontSize="12px" fontWeight="600">
+              <Box as="a" href="mailto:Lifepacks44@gmail.com" color="gold.600" _hover={{ textDecoration: "underline" }}>
+                Lifepacks44@gmail.com
+              </Box>
+              <Text color="fg.subtle">·</Text>
+              <Box as="a" href="tel:+13512295271" color="fg" _hover={{ color: "gold.500" }}>
+                +1 (351) 229-5271
+              </Box>
+            </Flex>
+          </Box>
         </Box>) : undefined}>
       {lines.length === 0 ? (<Flex direction="column" gap={5} align="start" pt={4}>
           <Text color="fg.muted" lineHeight="1.7">

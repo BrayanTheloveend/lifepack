@@ -137,7 +137,7 @@ export default function ProductPage() {
               overflow="hidden"
               aspectRatio={4 / 5}
               position="relative"
-              bg="#070807"
+              bg="bg.subtle"
             >
               {currentMedia.type === "video" ? (
                 <Box position="relative" w="full" h="full">
@@ -237,7 +237,7 @@ export default function ProductPage() {
                     opacity={isSelected ? 1 : 0.6}
                     _hover={{ opacity: 1, borderColor: isSelected ? "gold.300" : "rgba(229, 163, 16, 0.45)" }}
                     transition="all 0.2s cubic-bezier(0.16, 1, 0.3, 1)"
-                    bg="#070807"
+                    bg="bg.subtle"
                   >
                     <Box
                       as="img"

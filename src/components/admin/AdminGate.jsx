@@ -77,7 +77,7 @@ export function AdminGate({ children }) {
     return (
       <Box
         minH="100vh"
-        bg="#050605"
+        bg="bg"
         display="flex"
         alignItems="center"
         justifyContent="center"
@@ -136,7 +136,7 @@ export function AdminGate({ children }) {
               position="absolute"
               inset="11px"
               borderRadius="full"
-              bg="#0a0e0a"
+              bg="bg.panel"
               border="1px solid rgba(229, 163, 16, 0.4)"
               align="center"
               justify="center"
@@ -190,7 +190,7 @@ export function AdminGate({ children }) {
     return (
       <Box
         minH="100vh"
-        bg="#050605"
+        bg="bg"
         position="relative"
         overflow="hidden"
         display="flex"
@@ -267,7 +267,7 @@ export function AdminGate({ children }) {
           <Box
             borderWidth="1px"
             borderColor="rgba(229, 163, 16, 0.28)"
-            bg="rgba(12, 16, 12, 0.9)"
+            bg="bg.panel"
             backdropFilter="blur(20px)"
             borderRadius="2xl"
             p={{ base: 6, sm: 8 }}
@@ -365,7 +365,7 @@ export function AdminGate({ children }) {
                 letterSpacing="0.05em"
                 textTransform="uppercase"
                 bg="linear-gradient(135deg, #FFF0B3 0%, #F7CE55 35%, #E5A310 70%, #B87D05 100%)"
-                color="#050605"
+                color="#181C18"
                 boxShadow="0 4px 18px rgba(229, 163, 16, 0.35)"
                 _hover={{
                   bg: "linear-gradient(135deg, #FFF6D1 0%, #FADB73 35%, #F0AE1A 70%, #C48708 100%)",

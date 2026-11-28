@@ -18,14 +18,14 @@ export function SalesChart({ data }) {
         <Text fontSize="sm" color="fg.muted">{active.label}</Text>
       </Flex>
       <svg viewBox={`0 0 ${W} ${H}`} width="100%" role="img" aria-label="Chiffre d'affaires des 14 derniers jours" onMouseLeave={() => setHover(null)}>
-        {[0, 0.25, 0.5, 0.75, 1].map((t) => (<line key={t} x1={PL} x2={W - PR} y1={PT + t * (H - PT - PB)} y2={PT + t * (H - PT - PB)} stroke="#2B2924" strokeWidth="1"/>))}
-        <path d={area} fill="#C8A24A" opacity="0.1"/>
-        <path d={line} fill="none" stroke="#C8A24A" strokeWidth="1.6"/>
-        <line x1={x(idx)} x2={x(idx)} y1={PT} y2={H - PB} stroke="#C8A24A" strokeWidth="1" opacity="0.6"/>
-        <rect x={x(idx) - 4} y={y(active.value) - 4} width="8" height="8" fill="#C8A24A"/>
+        {[0, 0.25, 0.5, 0.75, 1].map((t) => (<line key={t} x1={PL} x2={W - PR} y1={PT + t * (H - PT - PB)} y2={PT + t * (H - PT - PB)} stroke="rgba(0, 0, 0, 0.08)" strokeWidth="1"/>))}
+        <path d={area} fill="#C8A24A" opacity="0.12"/>
+        <path d={line} fill="none" stroke="#C8A24A" strokeWidth="2"/>
+        <line x1={x(idx)} x2={x(idx)} y1={PT} y2={H - PB} stroke="#C8A24A" strokeWidth="1.5" opacity="0.6"/>
+        <rect x={x(idx) - 4} y={y(active.value) - 4} width="8" height="8" fill="#C8A24A" rx="2"/>
         {data.map((d, i) => (<g key={d.label}>
             <rect x={x(i) - (W / data.length) / 2} y={0} width={W / data.length} height={H} fill="transparent" onMouseEnter={() => setHover(i)}/>
-            {i % 2 === 0 && <text x={x(i)} y={H - 8} fontSize="11" textAnchor="middle" fill="#7B776D">{d.label}</text>}
+            {i % 2 === 0 && <text x={x(i)} y={H - 8} fontSize="11" textAnchor="middle" fill="#616B5F" fontWeight="500">{d.label}</text>}
           </g>))}
       </svg>
     </Box>);

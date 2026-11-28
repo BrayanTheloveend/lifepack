@@ -1,95 +1,42 @@
 "use client";
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import NextLink from "next/link";
-import { Box, Flex, Heading, Input, Text, HStack } from "@chakra-ui/react";
-import { Lock, Unlock, ArrowRight, ShieldCheck, Sparkles, Settings, Fingerprint } from "lucide-react";
+import { Box, Flex, Heading, Text, HStack } from "@chakra-ui/react";
+import { ShieldCheck, Check, X, Sparkles, AlertCircle } from "lucide-react";
 import { Logo } from "@/components/brand/Logo";
-import { ACCESS_COOKIE, grantAccess } from "@/lib/access";
-import { useStore } from "@/store/StoreProvider";
+import { ACCESS_COOKIE, AGE_COOKIE, grantAccess } from "@/lib/access";
 
-export default function GateLoginPage() {
+export default function AgeGatePage() {
   const router = useRouter();
-  const { checkCode, consumeCode, codes } = useStore();
-  const [value, setValue] = useState("");
-  const [error, setError] = useState("");
-  const [shake, setShake] = useState(0);
   const [loading, setLoading] = useState(false);
-  const [success, setSuccess] = useState(false);
-  const inputRef = useRef(null);
+  const [underage, setUnderage] = useState(false);
 
   useEffect(() => {
-    // Si l'utilisateur possède déjà le cookie d'accès, on le redirige vers la boutique
-    const hasCookie = document.cookie.split("; ").some((c) => c === `${ACCESS_COOKIE}=1`);
-    if (hasCookie) {
+    // Si l'utilisateur a déjà confirmé son âge (cookie présent), redirection directe
+    const cookies = document.cookie.split("; ").map((c) => c.split("=")[0]);
+    if (cookies.includes(ACCESS_COOKIE) || cookies.includes(AGE_COOKIE)) {
       router.replace("/boutique");
-    } else {
-      inputRef.current?.focus();
     }
   }, [router]);
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    const raw = value.trim().toUpperCase();
-    if (!raw) {
-      setError("Veuillez saisir votre code de parrainage.");
-      setShake((n) => n + 1);
-      return;
-    }
-
+  const handleConfirmAge = async () => {
     setLoading(true);
-    setError("");
-
     try {
-      // 1. Validation backend & émission du cookie sécurisé httpOnly
-      const res = await fetch("/api/referral/validate", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ code: raw }),
-      });
-      const data = await res.json();
-
-      if (!res.ok || !data.ok) {
-        setError(data.reason || "Code invalide.");
-        setShake((n) => n + 1);
-        setLoading(false);
-        return;
-      }
-
-      // Code valide en base, cookie httpOnly posé par le serveur
-      consumeCode(raw);
-      grantAccess();
-      setSuccess(true);
-
-      setTimeout(() => {
-        router.push("/boutique");
-      }, 600);
-    } catch {
-      // Fallback local en cas d'indisponibilité réseau
-      const localCheck = checkCode(raw);
-      if (localCheck.ok) {
-        consumeCode(raw);
-        grantAccess();
-        setSuccess(true);
-        setTimeout(() => {
-          router.push("/boutique");
-        }, 600);
-      } else {
-        setError(localCheck.reason || "Erreur de connexion.");
-        setShake((n) => n + 1);
-        setLoading(false);
-      }
+      // Émission du cookie sécurisé côté serveur
+      await fetch("/api/age-verify", { method: "POST" });
+    } catch (e) {
+      console.warn("Notice age-verify api:", e);
     }
+    // Cookie côté client et redirection
+    grantAccess();
+    setTimeout(() => {
+      router.push("/boutique");
+    }, 200);
   };
 
-  const handleDemoFill = (demoCode) => {
-    setValue(demoCode);
-    setError("");
-    inputRef.current?.focus();
+  const handleRefuseAge = () => {
+    setUnderage(true);
   };
-
-  // Trouver un code actif de démo pour assister l'utilisateur
-  const activeCode = codes.find((c) => c.status === "Actif" && c.uses < c.limit)?.code || "HERBA-2026";
 
   return (
     <Flex
@@ -102,15 +49,15 @@ export default function GateLoginPage() {
       bg="bg"
       overflow="hidden"
     >
-      {/* Lumières d'ambiance en arrière-plan */}
+      {/* Ambiance dorée en arrière-plan */}
       <Box
         position="absolute"
         top="-20%"
         left="50%"
         transform="translateX(-50%)"
-        w="600px"
+        w="650px"
         h="450px"
-        bg="radial-gradient(ellipse at center, rgba(229, 163, 16, 0.12) 0%, rgba(229, 163, 16, 0.02) 50%, transparent 70%)"
+        bg="radial-gradient(ellipse at center, rgba(184, 122, 4, 0.08) 0%, rgba(184, 122, 4, 0.02) 50%, transparent 70%)"
         filter="blur(80px)"
         pointerEvents="none"
       />
@@ -120,206 +67,206 @@ export default function GateLoginPage() {
         right="10%"
         w="500px"
         h="400px"
-        bg="radial-gradient(ellipse at center, rgba(34, 85, 46, 0.1) 0%, transparent 65%)"
+        bg="radial-gradient(ellipse at center, rgba(46, 89, 58, 0.07) 0%, transparent 65%)"
         filter="blur(90px)"
         pointerEvents="none"
       />
 
-      {/* Carte Centrale de Connexion par Parrainage */}
+      {/* Carte Centrale de Vérification d'Âge */}
       <Box
-        maxW="460px"
+        maxW="480px"
         w="full"
-        bg="rgba(13, 16, 13, 0.85)"
+        bg="bg.panel"
         backdropFilter="blur(20px)"
         borderWidth="1px"
-        borderColor="rgba(229, 163, 16, 0.35)"
+        borderColor="border.emphasized"
         borderRadius="2xl"
-        p={{ base: 6, sm: 8 }}
-        boxShadow="0 24px 60px rgba(0, 0, 0, 0.7), 0 0 40px rgba(229, 163, 16, 0.08)"
+        p={{ base: 6, sm: 9 }}
+        boxShadow="0 20px 50px rgba(0, 0, 0, 0.08), 0 0 25px rgba(184, 122, 4, 0.08)"
         position="relative"
         zIndex={1}
+        textAlign="center"
       >
-        {/* En-tête : Icône de cadenas doré et Logo */}
-        <Flex direction="column" align="center" textAlign="center" mb={7}>
+        {/* En-tête : Badge 21+ et Logo */}
+        <Flex direction="column" align="center" mb={6}>
           <Box
-            w="54px"
-            h="54px"
+            w="64px"
+            h="64px"
             borderRadius="full"
-            bg="rgba(229, 163, 16, 0.1)"
-            borderWidth="1px"
-            borderColor="rgba(229, 163, 16, 0.45)"
+            bg="bg.subtle"
+            borderWidth="2px"
+            borderColor="gold.500"
             display="grid"
             placeItems="center"
-            boxShadow="0 0 20px rgba(229, 163, 16, 0.25)"
+            boxShadow="0 4px 20px rgba(184, 122, 4, 0.2)"
             mb={4}
           >
-            {success ? (
-              <Fingerprint size={22} color="#37a712ff" />
-            ) : (
-              <Fingerprint size={22} color="#E5A310" />
-            )}
+            <Text
+              fontFamily="heading"
+              fontWeight="800"
+              fontSize="24px"
+              letterSpacing="-0.03em"
+              color="gold.500"
+            >
+              21+
+            </Text>
           </Box>
 
           <Logo size={28} />
 
           <HStack gap={1.5} mt={3}>
-            <Box w="5px" h="5px" borderRadius="full" className="gold-gradient-bg" boxShadow="0 0 6px #E5A310" />
-            <Text fontSize="11px" textTransform="uppercase" letterSpacing="0.12em" color="gold.400" fontWeight="700">
-              Cercle Privé · Accès Confidentiel
+            <Box w="5px" h="5px" borderRadius="full" bg="gold.500" />
+            <Text fontSize="11px" textTransform="uppercase" letterSpacing="0.12em" color="gold.500" fontWeight="700">
+              Vérification d'Âge Légal
             </Text>
           </HStack>
-
-          <Text fontSize="13.5px" color="fg.muted" mt={2.5} lineHeight="1.55" maxW="36ch">
-            Boutique d'herboristerie rare. Veuillez saisir votre code de parrainage pour déverrouiller l'accès.
-          </Text>
         </Flex>
 
-        {/* Formulaire de saisie du code */}
-        <Box
-          as="form"
-          onSubmit={handleSubmit}
-          noValidate
-          key={shake}
-          animation={shake ? "nudge 0.35s ease" : undefined}
-        >
-          <Box mb={4}>
-            <Text
-              as="label"
-              htmlFor="referral-code"
-              display="block"
-              fontSize="xs"
-              textTransform="uppercase"
-              letterSpacing="0.08em"
-              color="fg.muted"
-              fontWeight="600"
-              mb={2}
-            >
-              Code d'accès membre
-            </Text>
-            <Input
-              id="referral-code"
-              ref={inputRef}
-              value={value}
-              onChange={(e) => {
-                setValue(e.target.value.toUpperCase());
-                if (error) setError("");
-              }}
-              placeholder="LIFE-PACK"
-              autoComplete="off"
-              spellCheck={false}
-              h="52px"
-              w="full"
-              bg="#070907"
-              color="fg"
-              fontSize="17px"
-              fontFamily="num"
+        {!underage ? (
+          <>
+            {/* Titre & Message explicite */}
+            <Heading
+              as="h1"
+              fontFamily="heading"
               fontWeight="700"
-              letterSpacing="0.18em"
-              textAlign="center"
-              textTransform="uppercase"
-              borderRadius="md"
+              fontSize={{ base: "20px", sm: "23px" }}
+              lineHeight="1.3"
+              color="fg"
+              mb={3}
+            >
+              Avez-vous 21 ans ou plus ?
+            </Heading>
+
+            <Text fontSize="14px" color="fg.muted" lineHeight="1.6" mb={6}>
+              Bienvenue sur <strong>Lifepack</strong>. L'accès à nos produits est strictement réservé aux personnes majeures ayant au moins <strong>21 ans révolus</strong>.
+            </Text>
+
+            <Box
+              p={3.5}
+              mb={6}
+              bg="bg.subtle"
               borderWidth="1px"
-              borderColor={error ? "red.400" : success ? "green.500" : "border.emphasized"}
-              _placeholder={{ color: "fg.subtle", letterSpacing: "0.14em", fontWeight: "500" }}
-              _focusVisible={{
-                borderColor: "gold.400",
-                boxShadow: "0 0 0 1px {colors.gold.400}, 0 0 16px rgba(229, 163, 16, 0.25)",
-                outline: "none",
-              }}
-              aria-invalid={!!error}
-            />
-          </Box>
-
-          {/* Message d'erreur ou succès */}
-          <Box minH="22px" mb={3} textAlign="center">
-            {error ? (
-              <Text role="alert" color="red.400" fontSize="12.5px" animation="slideIn .25s ease" fontWeight="500">
-                {error}
-              </Text>
-            ) : success ? (
-              <HStack justify="center" gap={1.5} color="#86CFA2" fontSize="12.5px" fontWeight="600">
-                <ShieldCheck size={15} />
-                <Text>Code vérifié — Accès déverrouillé !</Text>
+              borderColor="border"
+              borderRadius="md"
+              textAlign="left"
+            >
+              <HStack align="start" gap={2.5}>
+                <ShieldCheck size={18} color="#9E6700" style={{ flexShrink: 0, marginTop: "2px" }} />
+                <Text fontSize="12px" color="fg.muted" lineHeight="1.5">
+                  En cliquant sur <em>« Je confirme avoir 21 ans ou plus »</em>, vous certifiez sur l'honneur respecter la condition d'âge requise pour naviguer et commander sur cette boutique.
+                </Text>
               </HStack>
-            ) : null}
-          </Box>
+            </Box>
 
-          {/* Bouton de validation pleine largeur */}
-          <Box
-            as="button"
-            type="submit"
-            disabled={loading || success}
-            w="full"
-            h="48px"
-            borderRadius="md"
-            background="linear-gradient(135deg, #FDE69E 0%, #F7CE55 20%, #E5A310 70%, #C48408 100%)"
-            color="#050605"
-            borderWidth="1px"
-            borderColor="rgba(255, 246, 222, 0.45)"
-            fontSize="14px"
-            fontWeight="700"
-            letterSpacing="0.04em"
-            display="inline-flex"
-            alignItems="center"
-            justifyContent="center"
-            gap={2}
-            boxShadow="0 4px 18px rgba(229, 163, 16, 0.3)"
-            transition="all 0.2s ease"
-            _hover={{
-              background: "linear-gradient(135deg, #FFF6DE 0%, #FDE69E 25%, #F7CE55 60%, #E5A310 100%)",
-              boxShadow: "0 6px 24px rgba(229, 163, 16, 0.45)",
-              transform: "translateY(-1px)",
-            }}
-            _disabled={{ opacity: 0.6, cursor: "not-allowed" }}
-          >
-            <span>{loading ? "Vérification..." : success ? "Redirection..." : "Entrer dans la boutique"}</span>
-            <ArrowRight size={16} />
-          </Box>
-        </Box>
+            {/* Boutons de Choix */}
+            <Flex direction="column" gap={3}>
+              <Box
+                as="button"
+                type="button"
+                onClick={handleConfirmAge}
+                disabled={loading}
+                w="full"
+                h="50px"
+                borderRadius="full"
+                background="linear-gradient(135deg, #FDE69E 0%, #F7CE55 25%, #E5A310 65%, #C48408 100%)"
+                color="#0D110D"
+                borderWidth="1px"
+                borderColor="rgba(255, 255, 255, 0.6)"
+                fontSize="14.5px"
+                fontWeight="800"
+                display="inline-flex"
+                alignItems="center"
+                justifyContent="center"
+                gap={2}
+                boxShadow="0 4px 18px rgba(184, 122, 4, 0.25)"
+                transition="all 0.2s ease"
+                _hover={{
+                  boxShadow: "0 6px 24px rgba(184, 122, 4, 0.38)",
+                  transform: "translateY(-1px)",
+                }}
+                _disabled={{ opacity: 0.6, cursor: "not-allowed" }}
+              >
+                <Check size={18} strokeWidth={2.5} />
+                <span>{loading ? "Chargement..." : "Je confirme avoir 21 ans ou plus"}</span>
+              </Box>
 
-        {/* Suggestions et accès Démo */}
-        {/* <Box mt={6} pt={4} borderTopWidth="1px" borderColor="border.subtle" textAlign="center">
-          <Text fontSize="12px" color="fg.subtle" mb={2}>
-            Code de démonstration disponible :
-          </Text>
-          <Box
-            as="button"
-            type="button"
-            onClick={() => handleDemoFill(activeCode)}
-            fontSize="12px"
-            fontFamily="num"
-            fontWeight="700"
-            color="gold.300"
-            bg="rgba(229, 163, 16, 0.08)"
-            borderWidth="1px"
-            borderColor="rgba(229, 163, 16, 0.3)"
-            px={3}
-            py={1}
-            borderRadius="full"
-            _hover={{ bg: "rgba(229, 163, 16, 0.16)", borderColor: "gold.400" }}
-            transition="all 0.2s"
-          >
-            {activeCode} (cliquer pour remplir)
+              <Box
+                as="button"
+                type="button"
+                onClick={handleRefuseAge}
+                disabled={loading}
+                w="full"
+                h="44px"
+                borderRadius="full"
+                bg="bg.panel"
+                color="fg"
+                borderWidth="1px"
+                borderColor="border.emphasized"
+                fontSize="13.5px"
+                fontWeight="600"
+                boxShadow="0 1px 4px rgba(0,0,0,0.03)"
+                display="inline-flex"
+                alignItems="center"
+                justifyContent="center"
+                gap={2}
+                transition="all 0.2s ease"
+                _hover={{
+                  bg: "bg.subtle",
+                  color: "fg",
+                  borderColor: "border",
+                }}
+              >
+                <X size={16} />
+                <span>J'ai moins de 21 ans</span>
+              </Box>
+            </Flex>
+          </>
+        ) : (
+          /* Écran en cas de refus d'âge */
+          <Box py={2}>
+            <Box
+              w="50px"
+              h="50px"
+              borderRadius="full"
+              bg="rgba(220, 38, 38, 0.08)"
+              borderWidth="1px"
+              borderColor="red.300"
+              display="grid"
+              placeItems="center"
+              mx="auto"
+              mb={4}
+            >
+              <AlertCircle size={26} color="#DC2626" />
+            </Box>
+            <Heading as="h2" fontFamily="heading" fontSize="20px" fontWeight="700" color="fg" mb={3}>
+              Accès réservé aux 21 ans et plus
+            </Heading>
+            <Text fontSize="14px" color="fg.muted" lineHeight="1.6" mb={6}>
+              Conformément à notre charte éthique et aux réglementations légales, l'accès à notre boutique et la consultation de nos récoltes sont strictement réservés aux personnes âgées de 21 ans et plus.
+            </Text>
+            <Box
+              as="button"
+              type="button"
+              onClick={() => setUnderage(false)}
+              w="full"
+              h="44px"
+              borderRadius="full"
+              bg="bg.subtle"
+              color="fg"
+              borderWidth="1px"
+              borderColor="border.emphasized"
+              fontSize="13px"
+              fontWeight="600"
+              _hover={{ bg: "bg.muted" }}
+            >
+              Retour à la vérification
+            </Box>
           </Box>
-        </Box> */}
+        )}
 
-        {/* Raccourci vers la gestion admin des codes
-        <Flex justify="center" align="center" gap={1.5} mt={5} pt={3}>
-          <Settings size={13} color="#767B73" />
-          <NextLink
-            href="/admin/parrainage"
-            style={{
-              fontSize: "12px",
-              color: "#ABA69A",
-              textDecoration: "none",
-              transition: "color 0.2s",
-            }}
-            onMouseOver={(e) => (e.currentTarget.style.color = "#F7CE55")}
-            onMouseOut={(e) => (e.currentTarget.style.color = "#ABA69A")}
-          >
-            Gérer les codes d'accès dans le dashboard admin
-          </NextLink>
-        </Flex> */}
+        <Text mt={6} fontSize="11px" color="fg.subtle">
+          Lifepack © 2026 
+        </Text>
       </Box>
     </Flex>
   );

@@ -399,7 +399,7 @@ export default function ProductsPage() {
                           bg="bg.panel"
                           position="relative"
                         >
-                          <Box h="95px" w="full" position="relative" bg="#050605">
+                          <Box h="95px" w="full" position="relative" bg="bg.subtle">
                             {m.type === "video" ? (
                               <Box as="video" src={m.url} w="full" h="full" objectFit="cover" muted />
                             ) : (

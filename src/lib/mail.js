@@ -78,15 +78,15 @@ function cryptoBlockHtml() {
     (w) => `
       <tr>
         <td style="padding: 6px 0;">
-          <table width="100%" cellpadding="0" cellspacing="0" style="background-color: #080b08; border: 1px solid #212a21; border-radius: 10px;">
+          <table width="100%" cellpadding="0" cellspacing="0" style="background-color: #FAF7F2; border: 1px solid #D8CEBC; border-radius: 10px;">
             <tr>
               <td width="64" valign="middle" style="padding: 14px 0 14px 14px;">
                 <img src="cid:${w.cid}" width="40" height="40" alt="${w.coin}" style="display: block; border: 0; border-radius: 20px;">
               </td>
               <td valign="middle" style="padding: 14px 14px 14px 4px;">
-                <div style="font-family: ${FONT_TITLE}; font-size: 16px; font-weight: 500; color: #ffffff;">${w.coin}</div>
-                <div style="font-size: 12px; color: #8a968a; margin-bottom: 4px;">${w.network}</div>
-                <div style="font-family: Menlo, Consolas, 'Courier New', monospace; font-size: 13px; color: #f7ce55; word-break: break-all;">${esc(w.address)}</div>
+                <div style="font-family: ${FONT_TITLE}; font-size: 16px; font-weight: 600; color: #181C18;">${w.coin}</div>
+                <div style="font-size: 12px; color: #525A50; margin-bottom: 4px;">${w.network}</div>
+                <div style="font-family: Menlo, Consolas, 'Courier New', monospace; font-size: 13px; color: #9E6700; word-break: break-all;">${esc(w.address)}</div>
               </td>
             </tr>
           </table>
@@ -98,15 +98,15 @@ function cryptoBlockHtml() {
           <!-- Crypto payment -->
           <tr>
             <td style="padding: 0 30px 25px;">
-              <table width="100%" cellpadding="0" cellspacing="0" style="background-color: #14110a; border: 1px solid rgba(229, 163, 16, 0.45); border-radius: 10px;">
+              <table width="100%" cellpadding="0" cellspacing="0" style="background-color: #F4EFE6; border: 1px solid #B87A04; border-radius: 10px;">
                 <tr>
                   <td style="padding: 20px;">
-                    <div style="font-family: ${FONT_TITLE}; font-size: 18px; font-weight: 500; color: #ffffff; margin-bottom: 4px;">Cryptocurrency payment</div>
-                    <div style="font-size: 13px; line-height: 1.5; color: #9da89d; margin-bottom: 10px;">
+                    <div style="font-family: ${FONT_TITLE}; font-size: 18px; font-weight: 600; color: #181C18; margin-bottom: 4px;">Cryptocurrency payment</div>
+                    <div style="font-size: 13px; line-height: 1.5; color: #525A50; margin-bottom: 10px;">
                       Please send the exact amount in USD equivalent. Include the invoice number in your confirmation message.
                     </div>
                     <table width="100%" cellpadding="0" cellspacing="0">${rows}</table>
-                    <div style="margin-top: 12px; font-size: 12px; line-height: 1.5; color: #8a968a;">
+                    <div style="margin-top: 12px; font-size: 12px; line-height: 1.5; color: #727B70;">
                       ⚠ Double-check the network before sending: a transfer on the wrong network cannot be recovered.
                     </div>
                   </td>
@@ -156,20 +156,20 @@ export function generateOrderEmailHtml({ order, user, items, clientPassword }) {
   <link href="${FONTS_URL}" rel="stylesheet">
   <style>@import url('${FONTS_URL}');</style>
 </head>
-<body style="margin: 0; padding: 0; background-color: #050605; font-family: ${FONT_BODY}; color: #eaecea;">
-  <table width="100%" cellpadding="0" cellspacing="0" style="background-color: #050605; padding: 40px 15px;">
+<body style="margin: 0; padding: 0; background-color: #F4EFE6; font-family: ${FONT_BODY}; color: #181C18;">
+  <table width="100%" cellpadding="0" cellspacing="0" style="background-color: #F4EFE6; padding: 40px 15px;">
     <tr>
       <td align="center">
-        <table width="600" cellpadding="0" cellspacing="0" style="max-width: 600px; width: 100%; background-color: #0c100c; border: 1px solid #283428; border-radius: 12px; overflow: hidden;">
+        <table width="600" cellpadding="0" cellspacing="0" style="max-width: 600px; width: 100%; background-color: #FAF7F2; border: 1px solid #D8CEBC; border-radius: 12px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.06);">
 
           <!-- Header -->
           <tr>
-            <td align="center" style="background-color: #101610; padding: 35px 30px; border-bottom: 1px solid #e5a310;">
-              <div style="width: 8px; height: 8px; background: #e5a310; border-radius: 50%; margin: 0 auto 8px;"></div>
-              <h1 style="margin: 0; font-family: ${FONT_TITLE}; font-size: 24px; letter-spacing: 0.15em; text-transform: uppercase; color: #ffffff; font-weight: 500;">
-                H E R B A R I A
+            <td align="center" style="background-color: #EAE3D5; padding: 35px 30px; border-bottom: 2px solid #B87A04;">
+              <div style="width: 8px; height: 8px; background: #B87A04; border-radius: 50%; margin: 0 auto 8px;"></div>
+              <h1 style="margin: 0; font-family: ${FONT_TITLE}; font-size: 24px; letter-spacing: 0.15em; text-transform: uppercase; color: #181C18; font-weight: 600;">
+                L I F E P A C K
               </h1>
-              <p style="margin: 6px 0 0; font-size: 12px; color: #e5a310; letter-spacing: 0.1em; text-transform: uppercase;">
+              <p style="margin: 6px 0 0; font-size: 12px; color: #B87A04; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 600;">
                 Confidential Herbalism
               </p>
             </td>
@@ -190,7 +190,7 @@ export function generateOrderEmailHtml({ order, user, items, clientPassword }) {
           <!-- Invoice card -->
           <tr>
             <td style="padding: 10px 30px 25px;">
-              <table width="100%" cellpadding="0" cellspacing="0" style="background-color: #080b08; border: 1px solid #212a21; border-radius: 8px;">
+              <table width="100%" cellpadding="0" cellspacing="0" style="background-color: #F4EFE6; border: 1px solid #D8CEBC; border-radius: 8px;">
                 <tr>
                   <td style="padding: 20px;">
 
@@ -249,7 +249,7 @@ export function generateOrderEmailHtml({ order, user, items, clientPassword }) {
           <!-- Delivery -->
           <tr>
             <td style="padding: 0 30px 25px;">
-              <table width="100%" cellpadding="0" cellspacing="0" style="background-color: #080b08; border: 1px solid #212a21; border-radius: 8px;">
+              <table width="100%" cellpadding="0" cellspacing="0" style="background-color: #F4EFE6; border: 1px solid #D8CEBC; border-radius: 8px;">
                 <tr>
                   <td style="padding: 18px;">
                     <div style="font-size: 12px; text-transform: uppercase; color: #e5a310; letter-spacing: 0.08em; margin-bottom: 6px; font-weight: 600;">
@@ -304,12 +304,12 @@ export function generateOrderEmailHtml({ order, user, items, clientPassword }) {
 
           <!-- Footer -->
           <tr>
-            <td align="center" style="padding: 24px 30px; background-color: #070907; border-top: 1px solid #1c241c;">
-              <p style="margin: 0 0 6px; font-size: 12px; color: #788578;">
-                Questions about your order? Simply reply to this message.
+            <td align="center" style="padding: 24px 30px; background-color: #EAE3D5; border-top: 1px solid #D8CEBC;">
+              <p style="margin: 0 0 6px; font-size: 13px; color: #181C18; font-weight: 600;">
+                Assistance & Ligne directe : <a href="mailto:Lifepacks44@gmail.com" style="color: #9C6304; text-decoration: none;">Lifepacks44@gmail.com</a> &bull; <a href="tel:+13512295271" style="color: #181C18; text-decoration: none;">+1 (351) 229-5271</a>
               </p>
-              <p style="margin: 0; font-size: 11px; color: #4e5a4e;">
-                Lifepack © ${new Date().getFullYear()} — An exceptional herbalism house. Your communications remain strictly confidential.
+              <p style="margin: 0; font-size: 11px; color: #727B70;">
+                Lifepack © ${new Date().getFullYear()} — Maison d'herboristerie d'exception. Vos communications restent strictement confidentielles.
               </p>
             </td>
           </tr>
@@ -359,7 +359,7 @@ export async function sendOrderConfirmationEmail({ order, user, items, clientPas
   const transporter = getMailTransporter();
   const html = generateOrderEmailHtml({ order, user, items, clientPassword });
   const text = generateOrderEmailText({ order, user, items });
-  const from = process.env.SMTP_FROM || '"Lifepack Atelier" <commandes@Lifepack.com>';
+  const from = process.env.SMTP_FROM || '"Lifepack Atelier" <Lifepacks44@gmail.com>';
   const subject = `Invoice ${order.orderNumber || order.id} — Lifepack`;
 
   // Inline crypto icons (CID attachments: work in Gmail/Outlook, unlike SVG or data: URIs)

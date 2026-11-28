@@ -253,6 +253,24 @@ export default function CheckoutPage() {
             <Text>Total</Text><Text>{price(finalTotal)}</Text>
           </Flex>
         </Flex>
+
+        {/* Reassurance & Direct Contact */}
+        <Box mt={6} pt={5} borderTopWidth="1px" borderColor="border">
+          <Text fontSize="12.5px" fontWeight="700" color="fg" mb={1}>
+            Besoin d'aide pour votre commande ?
+          </Text>
+          <Text fontSize="12px" color="fg.muted" mb={3} lineHeight="1.5">
+            Notre équipe vous assiste dans le règlement ou le suivi de votre expédition.
+          </Text>
+          <Flex direction="column" gap={1.5} fontSize="12.5px">
+            <Box as="a" href="mailto:Lifepacks44@gmail.com" color="gold.600" fontWeight="600" _hover={{ textDecoration: "underline" }}>
+              ✉ Lifepacks44@gmail.com
+            </Box>
+            <Box as="a" href="tel:+13512295271" color="fg" fontWeight="600" _hover={{ color: "gold.500" }}>
+              ✆ +1 (351) 229-5271
+            </Box>
+          </Flex>
+        </Box>
       </Box>
     </Grid>);
 }

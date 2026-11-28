@@ -77,21 +77,6 @@ export default function AccountPage() {
       <Box maxW="680px" mx="auto" px={{ base: 5, md: 8 }} py={{ base: 14, md: 24 }}>
         {/* Glow & Badge */}
         <Box textAlign="center" mb={8}>
-          <Flex
-            w="64px"
-            h="64px"
-            borderRadius="full"
-            bg="rgba(229, 163, 16, 0.1)"
-            borderWidth="1px"
-            borderColor="rgba(229, 163, 16, 0.35)"
-            mx="auto"
-            mb={4}
-            align="center"
-            justify="center"
-            boxShadow="0 0 25px rgba(229, 163, 16, 0.15)"
-          >
-            <User size={30} color="#F7CE55" />
-          </Flex>
           <HStack justify="center" gap={2} mb={2}>
             <Box w="6px" h="6px" borderRadius="full" bg="gold.500" boxShadow="0 0 8px #E5A310" />
             <Text fontSize="xs" textTransform="uppercase" letterSpacing="0.12em" color="gold.400" fontWeight="600">
@@ -102,7 +87,7 @@ export default function AccountPage() {
             as="h1"
             fontFamily="heading"
             fontWeight="400"
-            fontSize={{ base: "32px", md: "48px" }}
+            fontSize={{ base: "md", md: "lg" }}
             lineHeight="1.1"
             color="fg"
           >

@@ -235,7 +235,7 @@ export function Hero() {
                 <Flex align="center" gap={3} mb={3}>
                   <CheckCircle2 size={20} color="#E5A310" />
                   <Text fontSize="15px" fontWeight="600" color="gold.300">
-                    {justUnlocked ? "Code validé — La récolte est révélée !" : "Vous êtes membre du cercle Herbaria"}
+                    {justUnlocked ? "Code validé — La récolte est révélée !" : "Vous êtes membre du cercle Lifepack"}
                   </Text>
                 </Flex>
                 <Text fontSize="sm" color="fg.muted" mb={4} lineHeight="1.6">

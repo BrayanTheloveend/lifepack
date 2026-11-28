@@ -36,7 +36,7 @@ export function SiteFooter() {
           </HStack>
         </Flex>
         <Text mt={8} fontSize="12.5px" color="fg.subtle" maxW="70ch" lineHeight="1.7">
-          © 2026 Herbaria. Les plantes et herbes proposées sont des remèdes traditionnels de terroir et ne remplacent pas un avis médical ni un traitement pharmaceutique.
+          © 2026 Lifepack. Les plantes et herbes proposées sont des remèdes traditionnels de terroir et ne remplacent pas un avis médical ni un traitement pharmaceutique.
         </Text>
       </Box>
     </Box>

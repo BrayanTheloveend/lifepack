@@ -1,7 +1,7 @@
 import { Providers } from "@/components/providers/Providers";
 
 export const metadata = {
-  title: { default: "Herbaria", template: "%s · Herbaria" },
+  title: { default: "Lifepack", template: "%s · Lifepack" },
   description: "Boutique privée de plantes médicinales. Accès sur parrainage.",
 };
 

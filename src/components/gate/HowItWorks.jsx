@@ -59,7 +59,7 @@ export function HowItWorks() {
             </Heading>
           </Box>
           <Text color="fg.muted" fontSize="sm" maxW="42ch" lineHeight="1.6">
-            L'accès à Herbaria fonctionne sur cooptation bienveillante pour préserver la disponibilité de nos petits lots de plantes.
+            L'accès à Lifepack fonctionne sur cooptation bienveillante pour préserver la disponibilité de nos petits lots de plantes.
           </Text>
         </Flex>
 

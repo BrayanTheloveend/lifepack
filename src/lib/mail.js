@@ -117,7 +117,7 @@ function cryptoBlockHtml() {
 }
 
 /**
- * Builds the Herbaria invoice / order confirmation email (English, USD).
+ * Builds the Lifepack invoice / order confirmation email (English, USD).
  */
 export function generateOrderEmailHtml({ order, user, items, clientPassword }) {
   const recipientEmail = user?.email || order.customerEmail;
@@ -152,7 +152,7 @@ export function generateOrderEmailHtml({ order, user, items, clientPassword }) {
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
-  <title>Invoice ${esc(invoiceNo)} - Herbaria</title>
+  <title>Invoice ${esc(invoiceNo)} - Lifepack</title>
   <link href="${FONTS_URL}" rel="stylesheet">
   <style>@import url('${FONTS_URL}');</style>
 </head>
@@ -309,7 +309,7 @@ export function generateOrderEmailHtml({ order, user, items, clientPassword }) {
                 Questions about your order? Simply reply to this message.
               </p>
               <p style="margin: 0; font-size: 11px; color: #4e5a4e;">
-                Herbaria © ${new Date().getFullYear()} — An exceptional herbalism house. Your communications remain strictly confidential.
+                Lifepack © ${new Date().getFullYear()} — An exceptional herbalism house. Your communications remain strictly confidential.
               </p>
             </td>
           </tr>
@@ -332,7 +332,7 @@ function generateOrderEmailText({ order, user, items }) {
     return `- ${name}  ${qty} x ${formatPrice(price)} = ${formatPrice(price * qty)}`;
   });
   const parts = [
-    `HERBARIA - Invoice ${invoiceNo}`,
+    `Lifepack - Invoice ${invoiceNo}`,
     "",
     ...lines,
     "",
@@ -359,8 +359,8 @@ export async function sendOrderConfirmationEmail({ order, user, items, clientPas
   const transporter = getMailTransporter();
   const html = generateOrderEmailHtml({ order, user, items, clientPassword });
   const text = generateOrderEmailText({ order, user, items });
-  const from = process.env.SMTP_FROM || '"Herbaria Atelier" <commandes@herbaria.com>';
-  const subject = `Invoice ${order.orderNumber || order.id} — Herbaria`;
+  const from = process.env.SMTP_FROM || '"Lifepack Atelier" <commandes@Lifepack.com>';
+  const subject = `Invoice ${order.orderNumber || order.id} — Lifepack`;
 
   // Inline crypto icons (CID attachments: work in Gmail/Outlook, unlike SVG or data: URIs)
   const attachments = needsCryptoPayment(order)

@@ -15,19 +15,19 @@ export function SiteFooter() {
           borderBottomWidth="1px"
           borderColor="border"
         >
-          {/* Brand & mission */}
+          {/* Brand & Mission */}
           <Box>
             <Logo size={24} />
             <Text mt={4} fontSize="13.5px" color="fg.muted" lineHeight="1.7" maxW="42ch">
-              Maison d'herboristerie confidentielle d'exception. Sélection rigoureuse de plantes médicinales, racines et infusions rares de terroir.
+              Premier California & West Coast cannabis dispensary. Curated top-shelf craft flower, solventless extracts, live resin vapes, and artisan edibles.
             </Text>
             <HStack gap={2} mt={4} color="gold.600" fontSize="12.5px" fontWeight="600">
               <ShieldCheck size={16} />
-              <Text>Expédition discrète & sécurisée sous pli scellé</Text>
+              <Text>100% Discreet & Smell-Proof Vacuum Sealed Shipping</Text>
             </HStack>
           </Box>
 
-          {/* Contact Direct */}
+          {/* Direct Contact */}
           <Box>
             <Text
               fontSize="12px"
@@ -37,7 +37,7 @@ export function SiteFooter() {
               color="fg"
               mb={4}
             >
-              Contact & Assistance
+              Contact & Support
             </Text>
             <Stack gap={3.5}>
               <Flex align="center" gap={3}>
@@ -54,7 +54,7 @@ export function SiteFooter() {
                 </Box>
                 <Box>
                   <Text fontSize="11px" color="fg.subtle" textTransform="uppercase" letterSpacing="0.05em">
-                    Service Client & Commandes
+                    Customer Support & Orders
                   </Text>
                   <Box
                     as="a"
@@ -84,7 +84,7 @@ export function SiteFooter() {
                 </Box>
                 <Box>
                   <Text fontSize="11px" color="fg.subtle" textTransform="uppercase" letterSpacing="0.05em">
-                    Téléphone & Ligne Directe
+                    Direct Phone / WhatsApp
                   </Text>
                   <Box
                     as="a"
@@ -102,7 +102,7 @@ export function SiteFooter() {
             </Stack>
           </Box>
 
-          {/* Navigation & Informations */}
+          {/* Navigation & Links */}
           <Box>
             <Text
               fontSize="12px"
@@ -116,13 +116,13 @@ export function SiteFooter() {
             </Text>
             <Stack gap={2.5} fontSize="13.5px">
               <Box asChild color="fg.muted" _hover={{ color: "gold.500" }} transition="color .2s">
-                <NextLink href="/boutique">Boutique en ligne</NextLink>
+                <NextLink href="/boutique">Dispensary Menu</NextLink>
               </Box>
               <Box asChild color="fg.muted" _hover={{ color: "gold.500" }} transition="color .2s">
-                <NextLink href="/compte">Espace Membre</NextLink>
+                <NextLink href="/compte">Member Dashboard</NextLink>
               </Box>
               <Box asChild color="fg.muted" _hover={{ color: "gold.500" }} transition="color .2s">
-                <a href="mailto:Lifepacks44@gmail.com">Conseil & Pharmacopée</a>
+                <a href="mailto:Lifepacks44@gmail.com">Wholesale & Special Orders</a>
               </Box>
             </Stack>
           </Box>
@@ -136,7 +136,7 @@ export function SiteFooter() {
           pt={8}
         >
           <Text fontSize="12.5px" color="fg.subtle" maxW="70ch" lineHeight="1.6">
-            © {new Date().getFullYear()} Lifepack. Les plantes et herbes proposées sont des remèdes traditionnels de terroir et ne remplacent pas un avis médical ni un traitement pharmaceutique.
+            © {new Date().getFullYear()} Lifepack Dispensary. All rights reserved. For adult use only (21+). Keep out of reach of children and pets.
           </Text>
         </Flex>
       </Box>

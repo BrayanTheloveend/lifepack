@@ -2,28 +2,36 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { products as fallbackProducts } from "@/data/products";
 
+// Helper to find a product by either id or slug
+async function findProductByIdOrSlug(param) {
+  if (!param) return null;
+  return await prisma.product.findFirst({
+    where: {
+      OR: [{ id: param }, { slug: param }],
+    },
+    include: {
+      media: {
+        orderBy: { position: "asc" },
+      },
+    },
+  });
+}
+
 export async function GET(request, { params }) {
   try {
     const { slug } = await params;
 
     if (process.env.DATABASE_URL) {
-      const product = await prisma.product.findUnique({
-        where: { slug },
-        include: {
-          media: {
-            orderBy: { position: "asc" },
-          },
-        },
-      });
+      const product = await findProductByIdOrSlug(slug);
 
       if (!product) {
         return NextResponse.json(
-          { success: false, message: "Plante introuvable." },
+          { success: false, message: "Product not found." },
           { status: 404 }
         );
       }
 
-      // Récupérer des plantes suggérées de la même catégorie
+      // Suggested products in the same category
       const related = await prisma.product.findMany({
         where: {
           category: product.category,
@@ -39,10 +47,10 @@ export async function GET(request, { params }) {
       return NextResponse.json({ success: true, data: product, related });
     }
 
-    const fallback = fallbackProducts.find((p) => p.slug === slug);
+    const fallback = fallbackProducts.find((p) => p.slug === slug || p.id === slug);
     if (!fallback) {
       return NextResponse.json(
-        { success: false, message: "Plante introuvable." },
+        { success: false, message: "Product not found." },
         { status: 404 }
       );
     }
@@ -53,9 +61,9 @@ export async function GET(request, { params }) {
 
     return NextResponse.json({ success: true, data: fallback, related, source: "mock" });
   } catch (error) {
-    console.error(`Erreur GET /api/products/[slug] :`, error);
+    console.error(`GET /api/products/[slug] error:`, error);
     return NextResponse.json(
-      { success: false, message: "Erreur serveur", error: error.message },
+      { success: false, message: "Server error", error: error.message },
       { status: 500 }
     );
   }
@@ -65,20 +73,28 @@ export async function PUT(request, { params }) {
   try {
     const { slug } = await params;
     const body = await request.json();
-    const { media, ...rest } = body;
+    const {
+      media,
+      id: _id,
+      createdAt: _created,
+      updatedAt: _updated,
+      orderItems: _orders,
+      ...rest
+    } = body;
 
-    const existing = await prisma.product.findUnique({ where: { slug } });
+    const existing = await findProductByIdOrSlug(slug);
     if (!existing) {
-      return NextResponse.json({ success: false, message: "Plante introuvable" }, { status: 404 });
+      return NextResponse.json({ success: false, message: "Product not found" }, { status: 404 });
     }
 
     const updated = await prisma.product.update({
-      where: { slug },
+      where: { id: existing.id },
       data: {
         ...rest,
         price: rest.price !== undefined ? Number(rest.price) : undefined,
         comparePrice: rest.comparePrice ? Number(rest.comparePrice) : null,
         stock: rest.stock !== undefined ? Number(rest.stock) : undefined,
+        uses: Array.isArray(rest.uses) ? rest.uses : existing.uses,
       },
     });
 
@@ -98,11 +114,16 @@ export async function PUT(request, { params }) {
       }
     }
 
-    return NextResponse.json({ success: true, data: updated });
+    const refreshed = await prisma.product.findUnique({
+      where: { id: existing.id },
+      include: { media: { orderBy: { position: "asc" } } },
+    });
+
+    return NextResponse.json({ success: true, data: refreshed });
   } catch (error) {
-    console.error(`Erreur PUT /api/products/[slug] :`, error);
+    console.error(`PUT /api/products/[slug] error:`, error);
     return NextResponse.json(
-      { success: false, message: "Impossible de modifier la plante", error: error.message },
+      { success: false, message: "Unable to update product", error: error.message },
       { status: 500 }
     );
   }
@@ -111,14 +132,38 @@ export async function PUT(request, { params }) {
 export async function DELETE(request, { params }) {
   try {
     const { slug } = await params;
+    const existing = await findProductByIdOrSlug(slug);
+
+    if (!existing) {
+      return NextResponse.json({ success: false, message: "Product not found" }, { status: 404 });
+    }
+
+    // Delete product media first
+    await prisma.productMedia.deleteMany({ where: { productId: existing.id } });
+
+    // Check if there are order items referencing this product
+    const orderItemCount = await prisma.orderItem.count({ where: { productId: existing.id } });
+    if (orderItemCount > 0) {
+      // Archive instead of hard delete to preserve order history
+      await prisma.product.update({
+        where: { id: existing.id },
+        data: { status: "Archivé" },
+      });
+      return NextResponse.json({
+        success: true,
+        message: "Product has associated orders; it has been safely archived.",
+      });
+    }
+
     await prisma.product.delete({
-      where: { slug },
+      where: { id: existing.id },
     });
-    return NextResponse.json({ success: true, message: "Plante supprimée." });
+
+    return NextResponse.json({ success: true, message: "Product deleted successfully." });
   } catch (error) {
-    console.error(`Erreur DELETE /api/products/[slug] :`, error);
+    console.error(`DELETE /api/products/[slug] error:`, error);
     return NextResponse.json(
-      { success: false, message: "Impossible de supprimer la plante", error: error.message },
+      { success: false, message: "Unable to delete product", error: error.message },
       { status: 500 }
     );
   }

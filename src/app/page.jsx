@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Box, Flex, Heading, Text, HStack } from "@chakra-ui/react";
-import { ShieldCheck, Check, X, Sparkles, AlertCircle } from "lucide-react";
+import { ShieldCheck, Check, X, AlertCircle } from "lucide-react";
 import { Logo } from "@/components/brand/Logo";
 import { ACCESS_COOKIE, AGE_COOKIE, grantAccess } from "@/lib/access";
 
@@ -12,7 +12,7 @@ export default function AgeGatePage() {
   const [underage, setUnderage] = useState(false);
 
   useEffect(() => {
-    // Si l'utilisateur a déjà confirmé son âge (cookie présent), redirection directe
+    // If user has already verified age, redirect directly to dispensary
     const cookies = document.cookie.split("; ").map((c) => c.split("=")[0]);
     if (cookies.includes(ACCESS_COOKIE) || cookies.includes(AGE_COOKIE)) {
       router.replace("/boutique");
@@ -22,12 +22,10 @@ export default function AgeGatePage() {
   const handleConfirmAge = async () => {
     setLoading(true);
     try {
-      // Émission du cookie sécurisé côté serveur
       await fetch("/api/age-verify", { method: "POST" });
     } catch (e) {
       console.warn("Notice age-verify api:", e);
     }
-    // Cookie côté client et redirection
     grantAccess();
     setTimeout(() => {
       router.push("/boutique");
@@ -49,7 +47,7 @@ export default function AgeGatePage() {
       bg="bg"
       overflow="hidden"
     >
-      {/* Ambiance dorée en arrière-plan */}
+      {/* Warm ambient background glows */}
       <Box
         position="absolute"
         top="-20%"
@@ -72,7 +70,7 @@ export default function AgeGatePage() {
         pointerEvents="none"
       />
 
-      {/* Carte Centrale de Vérification d'Âge */}
+      {/* Central Age Verification Card */}
       <Box
         maxW="480px"
         w="full"
@@ -87,7 +85,7 @@ export default function AgeGatePage() {
         zIndex={1}
         textAlign="center"
       >
-        {/* En-tête : Badge 21+ et Logo */}
+        {/* Header: 21+ Badge & Logo */}
         <Flex direction="column" align="center" mb={6}>
           <Box
             w="64px"
@@ -117,14 +115,13 @@ export default function AgeGatePage() {
           <HStack gap={1.5} mt={3}>
             <Box w="5px" h="5px" borderRadius="full" bg="gold.500" />
             <Text fontSize="11px" textTransform="uppercase" letterSpacing="0.12em" color="gold.500" fontWeight="700">
-              Vérification d'Âge Légal
+              Legal Age Verification
             </Text>
           </HStack>
         </Flex>
 
         {!underage ? (
           <>
-            {/* Titre & Message explicite */}
             <Heading
               as="h1"
               fontFamily="heading"
@@ -134,11 +131,11 @@ export default function AgeGatePage() {
               color="fg"
               mb={3}
             >
-              Avez-vous 21 ans ou plus ?
+              Are you 21 years of age or older?
             </Heading>
 
             <Text fontSize="14px" color="fg.muted" lineHeight="1.6" mb={6}>
-              Bienvenue sur <strong>Lifepack</strong>. L'accès à nos produits est strictement réservé aux personnes majeures ayant au moins <strong>21 ans révolus</strong>.
+              Welcome to <strong>Lifepack</strong>. Access to our curated craft cannabis menu is strictly reserved for adults aged <strong>21 and over</strong>.
             </Text>
 
             <Box
@@ -153,12 +150,12 @@ export default function AgeGatePage() {
               <HStack align="start" gap={2.5}>
                 <ShieldCheck size={18} color="#9E6700" style={{ flexShrink: 0, marginTop: "2px" }} />
                 <Text fontSize="12px" color="fg.muted" lineHeight="1.5">
-                  En cliquant sur <em>« Je confirme avoir 21 ans ou plus »</em>, vous certifiez sur l'honneur respecter la condition d'âge requise pour naviguer et commander sur cette boutique.
+                  By clicking <em>&ldquo;I am 21 or older&rdquo;</em>, you certify that you meet the minimum legal age requirement to browse and order from this dispensary.
                 </Text>
               </HStack>
             </Box>
 
-            {/* Boutons de Choix */}
+            {/* Action Buttons */}
             <Flex direction="column" gap={3}>
               <Box
                 as="button"
@@ -187,7 +184,7 @@ export default function AgeGatePage() {
                 _disabled={{ opacity: 0.6, cursor: "not-allowed" }}
               >
                 <Check size={18} strokeWidth={2.5} />
-                <span>{loading ? "Chargement..." : "Je confirme avoir 21 ans ou plus"}</span>
+                <span>{loading ? "Verifying..." : "I am 21 or older"}</span>
               </Box>
 
               <Box
@@ -217,12 +214,11 @@ export default function AgeGatePage() {
                 }}
               >
                 <X size={16} />
-                <span>J'ai moins de 21 ans</span>
+                <span>I am under 21</span>
               </Box>
             </Flex>
           </>
         ) : (
-          /* Écran en cas de refus d'âge */
           <Box py={2}>
             <Box
               w="50px"
@@ -239,10 +235,10 @@ export default function AgeGatePage() {
               <AlertCircle size={26} color="#DC2626" />
             </Box>
             <Heading as="h2" fontFamily="heading" fontSize="20px" fontWeight="700" color="fg" mb={3}>
-              Accès réservé aux 21 ans et plus
+              Access Restricted (21+)
             </Heading>
             <Text fontSize="14px" color="fg.muted" lineHeight="1.6" mb={6}>
-              Conformément à notre charte éthique et aux réglementations légales, l'accès à notre boutique et la consultation de nos récoltes sont strictement réservés aux personnes âgées de 21 ans et plus.
+              In accordance with state laws and our compliance policies, browsing our dispensary menu is strictly limited to individuals 21 years of age and older.
             </Text>
             <Box
               as="button"
@@ -259,13 +255,13 @@ export default function AgeGatePage() {
               fontWeight="600"
               _hover={{ bg: "bg.muted" }}
             >
-              Retour à la vérification
+              Back to Verification
             </Box>
           </Box>
         )}
 
         <Text mt={6} fontSize="11px" color="fg.subtle">
-          Lifepack © 2026 
+          Lifepack © 2026 · Premium Cannabis Dispensary
         </Text>
       </Box>
     </Flex>

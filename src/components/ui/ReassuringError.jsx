@@ -4,11 +4,11 @@ import { ShieldCheck, RefreshCw } from "lucide-react";
 import { Btn } from "@/components/ui/Btn";
 
 /**
- * État d'erreur rassurant et sécurisé
+ * Reassuring, secure error state component
  */
 export function ReassuringError({
-  title = "Sérénité & Protection des données",
-  message = "Vos informations, commandes et accès sont préservés en toute sécurité. Une brève reconnexion avec le serveur sécurisé est en cours.",
+  title = "Peace of Mind & Data Protection",
+  message = "Your information, orders, and cart are securely preserved. Re-establishing connection with the secure server.",
   onRetry,
 }) {
   return (
@@ -50,17 +50,9 @@ export function ReassuringError({
       </Text>
 
       {onRetry && (
-        <Btn
-          onClick={onRetry}
-          h="40px"
-          px={6}
-          fontSize="13px"
-          display="inline-flex"
-          alignItems="center"
-          gap={2}
-        >
-          <RefreshCw size={14} />
-          Actualiser en douceur
+        <Btn onClick={onRetry} look="outline" h="40px" px={5} mx="auto">
+          <RefreshCw size={15} style={{ marginRight: 8 }} />
+          Retry Connection
         </Btn>
       )}
     </Box>

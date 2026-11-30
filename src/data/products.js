@@ -421,4 +421,40 @@ export const products = [
     precautions:
       "Very pungent skunky aroma. Ships in multi-layer vacuum-sealed smell-proof mylar pouches for 100% discretion.",
   },
+  {
+    id: "p11",
+    slug: "purple-haze",
+    name: "Purple Haze (Legendary Cut)",
+    latin: "Sativa-Dominant (85/15) · 26% THC",
+    category: "Flowers",
+    kind: "flower",
+    seed: 11,
+    price: 48,
+    weight: "3.5 g (1/8 oz)",
+    stock: 42,
+    status: "Actif",
+    badge: "Classic Sativa",
+    origin: "Mendocino County, California",
+    image: "https://images.unsplash.com/photo-1527661591475-527312dd65f5?auto=format&fit=crop&w=800&q=80",
+    media: [
+      {
+        type: "image",
+        url: "https://images.unsplash.com/photo-1527661591475-527312dd65f5?auto=format&fit=crop&w=800&q=80",
+        label: "Vibrant Violet Buds with Rich Amber Resin",
+      },
+    ],
+    tagline: "Purple Thai x Haze. Electric cerebral euphoria with sweet berry and spicy lavender notes.",
+    description:
+      "A nostalgic tribute to the legendary 1960s classic. Vibrant lavender and violet hues burst through deep forest green buds blanketed in frosty trichomes. Delivers an immediate uplifting spark of creativity, energy, and psychedelic daydream bliss.",
+    uses: [
+      "Inspiring creative focus and artistic flow",
+      "Daytime energy and mood enhancement",
+      "Social euphoria and lively conversation",
+      "Awakening mental clarity and joy",
+    ],
+    preparation:
+      "Primary Terpenes: Terpinolene, Myrcene, Pinene. Sweet earthy berry notes followed by an invigorating herbal spice finish.",
+    precautions:
+      "High energy profile; best suited for daytime and creative activities. 100% organic living soil indoor cultivation.",
+  },
 ];

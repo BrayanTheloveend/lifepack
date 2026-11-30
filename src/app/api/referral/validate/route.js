@@ -11,7 +11,7 @@ function createSuccessResponse(payload) {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
-    maxAge: 30 * 24 * 60 * 60, // 30 jours
+    maxAge: 30 * 24 * 60 * 60, // 30 days
     path: "/",
   });
   return response;
@@ -24,7 +24,7 @@ export async function POST(request) {
 
     if (!raw) {
       return NextResponse.json(
-        { ok: false, reason: "Saisissez votre code confidentiel de parrainage." },
+        { ok: false, reason: "Please enter your referral invite code." },
         { status: 400 }
       );
     }
@@ -39,26 +39,26 @@ export async function POST(request) {
 
       if (!found) {
         return NextResponse.json(
-          { ok: false, reason: "Ce code n'existe pas. Vérifiez auprès de votre parrain." },
+          { ok: false, reason: "This code does not exist. Please check with your sponsor." },
           { status: 404 }
         );
       }
 
-      if (found.status === "Révoqué") {
+      if (found.status === "Révoqué" || found.status === "Revoked") {
         return NextResponse.json(
-          { ok: false, reason: "Ce code d'accès a été révoqué." },
+          { ok: false, reason: "This access code has been revoked." },
           { status: 403 }
         );
       }
 
       if (found.uses >= found.limit) {
         return NextResponse.json(
-          { ok: false, reason: "Ce code d'invitation a atteint son quota d'accès." },
+          { ok: false, reason: "This invite code has reached its usage quota." },
           { status: 403 }
         );
       }
 
-      // Consommer une utilisation
+      // Consume one use
       const updated = await prisma.referralCode.update({
         where: { id: found.id },
         data: { uses: { increment: 1 } },
@@ -66,50 +66,50 @@ export async function POST(request) {
 
       return createSuccessResponse({
         ok: true,
-        message: "Accès privilégié déverrouillé !",
+        message: "Exclusive access granted!",
         code: updated.code,
         sponsor: found.user?.name,
       });
     }
 
-    // Mode secours
+    // Fallback mode
     const found = fallbackCodes.find((c) => c.code === raw);
     if (!found) {
       return NextResponse.json(
-        { ok: false, reason: "Ce code n'existe pas. Vérifiez auprès de votre parrain." },
+        { ok: false, reason: "This code does not exist. Please check with your sponsor." },
         { status: 404 }
       );
     }
-    if (found.status === "Révoqué") {
+    if (found.status === "Révoqué" || found.status === "Revoked") {
       return NextResponse.json(
-        { ok: false, reason: "Ce code d'accès a été révoqué." },
+        { ok: false, reason: "This access code has been revoked." },
         { status: 403 }
       );
     }
     if (found.uses >= found.limit) {
       return NextResponse.json(
-        { ok: false, reason: "Ce code d'invitation a atteint son quota d'accès." },
+        { ok: false, reason: "This invite code has reached its usage quota." },
         { status: 403 }
       );
     }
 
     return createSuccessResponse({
       ok: true,
-      message: "Accès privilégié déverrouillé !",
+      message: "Exclusive access granted!",
       code: found.code,
       source: "mock",
     });
   } catch (error) {
-    console.error("Erreur POST /api/referral/validate :", error);
+    console.error("POST /api/referral/validate error:", error);
     return NextResponse.json(
-      { ok: false, reason: "Erreur serveur lors de la validation du code.", error: error.message },
+      { ok: false, reason: "Server error during referral code validation.", error: error.message },
       { status: 500 }
     );
   }
 }
 
 export async function DELETE() {
-  const response = NextResponse.json({ success: true, message: "Accès révoqué." });
+  const response = NextResponse.json({ success: true, message: "Access revoked." });
   response.cookies.set({
     name: ACCESS_COOKIE,
     value: "",

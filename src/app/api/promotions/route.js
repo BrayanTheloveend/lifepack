@@ -29,7 +29,6 @@ export async function GET(request) {
       return NextResponse.json({ ok: true, promo });
     }
 
-    // Liste de toutes les promotions pour l'administration et le store
     if (process.env.DATABASE_URL) {
       const list = await prisma.promotion.findMany({
         orderBy: { createdAt: "desc" },
@@ -39,9 +38,9 @@ export async function GET(request) {
 
     return NextResponse.json({ success: true, data: fallbackPromos });
   } catch (error) {
-    console.error("Erreur GET /api/promotions :", error);
+    console.error("GET /api/promotions error:", error);
     return NextResponse.json(
-      { success: false, message: "Erreur serveur", error: error.message },
+      { success: false, message: "Server error", error: error.message },
       { status: 500 }
     );
   }
@@ -54,7 +53,7 @@ export async function POST(request) {
 
     if (!code || !label || !type || value === undefined) {
       return NextResponse.json(
-        { success: false, message: "Code, libellé, type et valeur sont obligatoires." },
+        { success: false, message: "Code, description, type, and value are required." },
         { status: 400 }
       );
     }
@@ -72,7 +71,7 @@ export async function POST(request) {
 
     if (process.env.DATABASE_URL) {
       let existing = null;
-      if (id && !id.startsWith("pr_tmp")) {
+      if (id && !id.startsWith("pr")) {
         existing = await prisma.promotion.findUnique({ where: { id } });
       }
       if (!existing && upperCode) {
@@ -104,9 +103,9 @@ export async function POST(request) {
     const simulated = { id: id || `pr${Date.now()}`, code: upperCode, ...promoData };
     return NextResponse.json({ success: true, data: simulated, source: "mock" }, { status: 200 });
   } catch (error) {
-    console.error("Erreur POST /api/promotions :", error);
+    console.error("POST /api/promotions error:", error);
     return NextResponse.json(
-      { success: false, message: "Impossible d'enregistrer la promotion", error: error.message },
+      { success: false, message: "Unable to save promotion", error: error.message },
       { status: 500 }
     );
   }
@@ -119,7 +118,7 @@ export async function DELETE(request) {
 
     if (!id) {
       return NextResponse.json(
-        { success: false, message: "ID manquant." },
+        { success: false, message: "Missing promo ID." },
         { status: 400 }
       );
     }
@@ -130,11 +129,11 @@ export async function DELETE(request) {
       });
     }
 
-    return NextResponse.json({ success: true, message: "Promotion supprimée." });
+    return NextResponse.json({ success: true, message: "Promotion deleted." });
   } catch (error) {
-    console.error("Erreur DELETE /api/promotions :", error);
+    console.error("DELETE /api/promotions error:", error);
     return NextResponse.json(
-      { success: false, message: "Impossible de supprimer la promotion", error: error.message },
+      { success: false, message: "Unable to delete promotion", error: error.message },
       { status: 500 }
     );
   }

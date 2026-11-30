@@ -23,11 +23,11 @@ const blank = () => ({
   minSubtotal: 0,
   uses: 0,
   expiresAt: "2027-03-31",
-  active: false,
+  active: true,
 });
 
 const valueText = (p) =>
-  p.type === "percent" ? `${p.value} %` : p.type === "fixed" ? price(p.value) : "Livraison offerte";
+  p.type === "percent" ? `${p.value}%` : p.type === "fixed" ? price(p.value) : "Free Shipping";
 
 export default function PromotionsPage() {
   const { promotions, loading, error, refetch, upsertPromotion, deletePromotion } = useStore();
@@ -48,14 +48,14 @@ export default function PromotionsPage() {
     if (!draft) return;
     const err = {};
     const code = draft.code.trim().toUpperCase();
-    if (!code) err.code = "Saisissez un code, par exemple BIENVENUE10.";
+    if (!code) err.code = "Please enter a code, e.g. WELCOME10.";
     else if (promotions.some((p) => p.code === code && p.id !== draft.id))
-      err.code = "Ce code existe déjà.";
-    if (!draft.label.trim()) err.label = "Décrivez l'offre telle que le client la verra.";
+      err.code = "This promo code already exists.";
+    if (!draft.label.trim()) err.label = "Please enter a customer-facing description.";
     if (draft.type === "percent" && (draft.value <= 0 || draft.value > 100))
-      err.value = "Indiquez un pourcentage entre 1 et 100.";
+      err.value = "Enter a percentage between 1 and 100.";
     if (draft.type === "fixed" && draft.value <= 0)
-      err.value = "Indiquez un montant supérieur à 0.";
+      err.value = "Enter an amount greater than 0.";
     setErrors(err);
     if (Object.keys(err).length) return;
     upsertPromotion({ ...draft, code });
@@ -69,12 +69,12 @@ export default function PromotionsPage() {
     }
   };
 
-  const expired = (p) => new Date(p.expiresAt).getTime() < Date.UTC(2026, 10, 24);
+  const expired = (p) => new Date(p.expiresAt).getTime() < Date.now();
 
   if (loading && !promotions.length) {
     return (
       <>
-        <PageHeader title="Promotions" description="Chargement sécurisé des offres..." />
+        <PageHeader title="Promotions" description="Loading promotions..." />
         <ShimmerTable rows={5} cols={7} />
       </>
     );
@@ -83,7 +83,7 @@ export default function PromotionsPage() {
   if (error && !promotions.length) {
     return (
       <>
-        <PageHeader title="Promotions" description="Créez des codes promotionnels et suivez leur utilisation." />
+        <PageHeader title="Promotions" description="Create promo codes and track customer redemptions." />
         <ReassuringError message={error} onRetry={refetch} />
       </>
     );
@@ -93,11 +93,11 @@ export default function PromotionsPage() {
     <>
       <PageHeader
         title="Promotions"
-        description="Créez des codes promotionnels et suivez leur utilisation."
+        description="Create discount codes and monitor customer redemptions."
         actions={
           <Btn onClick={() => edit(blank(), true)}>
             <Plus size={16} style={{ marginRight: 6 }} />
-            Créer une promotion
+            Create Promo
           </Btn>
         }
       />
@@ -112,7 +112,7 @@ export default function PromotionsPage() {
             header: "Code",
             render: (p) => (
               <>
-                <Text fontWeight="600" letterSpacing="0.08em" color="gold.300">
+                <Text fontWeight="600" letterSpacing="0.08em" color="gold.500">
                   {p.code}
                 </Text>
                 <Text fontSize="13px" color="fg.subtle">
@@ -121,23 +121,23 @@ export default function PromotionsPage() {
               </>
             ),
           },
-          { key: "value", header: "Avantage", render: valueText, hideBelow: "md" },
+          { key: "value", header: "Benefit", render: valueText, hideBelow: "md" },
           {
             key: "min",
             header: "Minimum",
-            render: (p) => (p.minSubtotal ? price(p.minSubtotal) : "Aucun"),
+            render: (p) => (p.minSubtotal ? price(p.minSubtotal) : "None"),
             hideBelow: "lg",
           },
           {
             key: "uses",
-            header: "Utilisations",
+            header: "Uses",
             render: (p) => `${p.uses}${p.limit ? ` / ${p.limit}` : ""}`,
             hideBelow: "md",
           },
           {
             key: "exp",
-            header: "Expire le",
-            render: (p) => (expired(p) ? <Tag tone="danger">Expirée</Tag> : dateLong(p.expiresAt)),
+            header: "Expires",
+            render: (p) => (expired(p) ? <Tag tone="danger">Expired</Tag> : dateLong(p.expiresAt)),
             hideBelow: "lg",
           },
           {
@@ -146,7 +146,7 @@ export default function PromotionsPage() {
             render: (p) => (
               <Toggle
                 on={p.active}
-                label={`Activer ${p.code}`}
+                label={`Activate ${p.code}`}
                 onChange={(v) => upsertPromotion({ ...p, active: v })}
               />
             ),
@@ -163,10 +163,10 @@ export default function PromotionsPage() {
                   px={2.5}
                   fontSize="12px"
                   onClick={() => edit(p)}
-                  title="Modifier l'offre"
+                  title="Edit promo"
                 >
                   <Pencil size={13} style={{ marginRight: 4 }} />
-                  Modifier
+                  Edit
                 </Btn>
                 <Btn
                   look="danger"
@@ -174,7 +174,7 @@ export default function PromotionsPage() {
                   px={2.5}
                   fontSize="12px"
                   onClick={() => setDeletingPromo(p)}
-                  title="Supprimer la promotion"
+                  title="Delete promo"
                 >
                   <Trash2 size={13} />
                 </Btn>
@@ -184,12 +184,12 @@ export default function PromotionsPage() {
         ]}
       />
 
-      {/* MODAL CLASSIQUE DE PROMOTION */}
+      {/* PROMO EDIT / CREATE MODAL */}
       <Modal
         open={!!draft}
         onClose={close}
         maxW="580px"
-        title={isNew ? "Nouvelle promotion" : draft?.code || "Modifier la promotion"}
+        title={isNew ? "New Promotion" : draft?.code || "Edit Promotion"}
         footer={
           draft && (
             <Flex w="full" justify="space-between" gap={3}>
@@ -202,16 +202,16 @@ export default function PromotionsPage() {
                     setDeletingPromo(target);
                   }}
                 >
-                  Supprimer
+                  Delete
                 </Btn>
               ) : (
                 <span />
               )}
               <Flex gap={2}>
                 <Btn look="outline" onClick={close}>
-                  Annuler
+                  Cancel
                 </Btn>
-                <Btn onClick={save}>Enregistrer</Btn>
+                <Btn onClick={save}>Save Promotion</Btn>
               </Flex>
             </Flex>
           )
@@ -220,16 +220,16 @@ export default function PromotionsPage() {
         {draft && (
           <Flex direction="column" gap={5}>
             <TextField
-              label="Code promo"
+              label="Promo Code"
               value={draft.code}
-              placeholder="BIENVENUE10"
+              placeholder="e.g. CANNABIS20"
               onChange={(e) => set("code", e.target.value.toUpperCase())}
               error={errors.code}
             />
             <TextField
-              label="Description visible par le client"
+              label="Customer-Facing Description"
               value={draft.label}
-              placeholder="10 % sur votre première commande"
+              placeholder="20% off all craft flowers"
               onChange={(e) => set("label", e.target.value)}
               error={errors.label}
             />
@@ -239,14 +239,14 @@ export default function PromotionsPage() {
                 value={draft.type}
                 onChange={(v) => set("type", v)}
                 options={[
-                  { value: "percent", label: "Pourcentage" },
-                  { value: "fixed", label: "Montant fixe" },
-                  { value: "shipping", label: "Livraison offerte" },
+                  { value: "percent", label: "Percentage (%)" },
+                  { value: "fixed", label: "Fixed Amount ($)" },
+                  { value: "shipping", label: "Free Shipping" },
                 ]}
               />
               {draft.type !== "shipping" && (
                 <TextField
-                  label={draft.type === "percent" ? "Réduction (%)" : "Montant ($)"}
+                  label={draft.type === "percent" ? "Discount Percentage (%)" : "Discount Amount ($)"}
                   type="number"
                   min={0}
                   value={draft.value || ""}
@@ -257,16 +257,16 @@ export default function PromotionsPage() {
             </Grid>
             <Grid templateColumns="1fr 1fr" gap={4}>
               <TextField
-                label="Montant minimum d'achat ($)"
+                label="Minimum Purchase ($)"
                 type="number"
                 min={0}
                 value={draft.minSubtotal || ""}
                 onChange={(e) => set("minSubtotal", Number(e.target.value))}
               />
               <TextField
-                label="Date d'expiration"
+                label="Expiration Date"
                 type="date"
-                value={draft.expiresAt}
+                value={draft.expiresAt ? draft.expiresAt.split("T")[0] : ""}
                 onChange={(e) => set("expiresAt", e.target.value)}
               />
             </Grid>
@@ -283,17 +283,17 @@ export default function PromotionsPage() {
             >
               <Box>
                 <Text fontWeight="600" fontSize="sm">
-                  {draft.active ? "Promotion activée" : "Promotion désactivée"}
+                  {draft.active ? "Promotion Active" : "Promotion Inactive"}
                 </Text>
                 <Text fontSize="xs" color="fg.muted">
                   {draft.active
-                    ? "Les clients peuvent actuellement utiliser ce code au panier et au checkout."
-                    : "Ce code est inactif et ne peut pas être utilisé par les clients."}
+                    ? "Customers can currently redeem this code during checkout."
+                    : "This promo is currently paused and cannot be redeemed."}
                 </Text>
               </Box>
               <Toggle
                 on={Boolean(draft.active)}
-                label="Statut d'activation"
+                label="Activation status"
                 onChange={(v) => set("active", v)}
               />
             </Flex>
@@ -301,14 +301,14 @@ export default function PromotionsPage() {
         )}
       </Modal>
 
-      {/* DIALOG DE CONFIRMATION DE SUPPRESSION */}
+      {/* CONFIRM DELETE MODAL */}
       <ConfirmModal
         open={!!deletingPromo}
         onClose={() => setDeletingPromo(null)}
         onConfirm={confirmDelete}
-        title="Supprimer la promotion"
-        message={`Voulez-vous vraiment supprimer l'offre promotionnelle "${deletingPromo?.code}" ?`}
-        confirmLabel="Confirmer la suppression"
+        title="Delete Promotion"
+        message={`Are you sure you want to delete promo code "${deletingPromo?.code}"?`}
+        confirmLabel="Confirm Delete"
       />
     </>
   );

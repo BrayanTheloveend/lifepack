@@ -14,7 +14,12 @@ import { ReassuringError } from "@/components/ui/ReassuringError";
 import { dateLong, dateShort, price } from "@/lib/format";
 import { useStore } from "@/store/StoreProvider";
 
-const statuses = ["À préparer", "Expédiée", "Livrée", "Annulée"];
+const statusList = [
+  { value: "À préparer", label: "Processing" },
+  { value: "Expédiée", label: "Shipped" },
+  { value: "Livrée", label: "Delivered" },
+  { value: "Annulée", label: "Cancelled" },
+];
 
 export default function OrdersPage() {
   const { orders, users, products, loading, error, refetch, setOrderStatus } = useStore();
@@ -27,11 +32,24 @@ export default function OrdersPage() {
   const rows = useMemo(
     () =>
       orders.filter((o) => {
-        if (filter !== "all" && o.status !== filter) return false;
+        if (filter !== "all") {
+          const matchDirect = o.status === filter;
+          const matchFrench =
+            (filter === "Processing" && o.status === "À préparer") ||
+            (filter === "Shipped" && o.status === "Expédiée") ||
+            (filter === "Delivered" && o.status === "Livrée") ||
+            (filter === "Cancelled" && o.status === "Annulée") ||
+            (filter === "À préparer" && o.status === "Processing") ||
+            (filter === "Expédiée" && o.status === "Shipped") ||
+            (filter === "Livrée" && o.status === "Delivered") ||
+            (filter === "Annulée" && o.status === "Cancelled");
+          if (!matchDirect && !matchFrench) return false;
+        }
         if (!q.trim()) return true;
         const s = q.trim().toLowerCase();
         return (
           o.id.toLowerCase().includes(s) ||
+          (o.name && o.name.toLowerCase().includes(s)) ||
           (users.find((u) => u.id === o.userId)?.name.toLowerCase().includes(s) ?? false)
         );
       }),
@@ -39,12 +57,26 @@ export default function OrdersPage() {
   );
 
   const open = orders.find((o) => o.id === openId);
-  const count = (st) => (st === "all" ? orders.length : orders.filter((o) => o.status === st).length);
+  const count = (st) => {
+    if (st === "all") return orders.length;
+    return orders.filter(
+      (o) =>
+        o.status === st ||
+        (st === "À préparer" && o.status === "Processing") ||
+        (st === "Processing" && o.status === "À préparer") ||
+        (st === "Expédiée" && o.status === "Shipped") ||
+        (st === "Shipped" && o.status === "Expédiée") ||
+        (st === "Livrée" && o.status === "Delivered") ||
+        (st === "Delivered" && o.status === "Livrée") ||
+        (st === "Annulée" && o.status === "Cancelled") ||
+        (st === "Cancelled" && o.status === "Annulée")
+    ).length;
+  };
 
   if (loading && !orders.length) {
     return (
       <>
-        <PageHeader title="Commandes" description="Chargement sécurisé des commandes..." />
+        <PageHeader title="Orders" description="Loading orders..." />
         <ShimmerTable rows={6} cols={7} />
       </>
     );
@@ -53,7 +85,7 @@ export default function OrdersPage() {
   if (error && !orders.length) {
     return (
       <>
-        <PageHeader title="Commandes" description="Suivez, préparez et expédiez les commandes des membres." />
+        <PageHeader title="Orders" description="Track, fulfill, and ship customer orders." />
         <ReassuringError message={error} onRetry={refetch} />
       </>
     );
@@ -61,23 +93,26 @@ export default function OrdersPage() {
 
   return (
     <>
-      <PageHeader title="Commandes" description="Suivez, préparez et expédiez les commandes des membres." />
+      <PageHeader title="Orders" description="Track, fulfill, and ship dispensary customer orders." />
       <Flex direction={{ base: "column", md: "row" }} gap={4} justify="space-between" align={{ md: "end" }} mb={5}>
-        <Box flex={1} minW={0}>
+        <Box flex={1} minW={0} overflowX="auto">
           <TabBar
             value={filter}
             onChange={setFilter}
             items={[
-              { value: "all", label: "Toutes", count: count("all") },
-              ...statuses.map((s) => ({ value: s, label: s, count: count(s) })),
+              { value: "all", label: "All Orders", count: count("all") },
+              { value: "À préparer", label: "Processing", count: count("À préparer") },
+              { value: "Expédiée", label: "Shipped", count: count("Expédiée") },
+              { value: "Livrée", label: "Delivered", count: count("Livrée") },
+              { value: "Annulée", label: "Cancelled", count: count("Annulée") },
             ]}
           />
         </Box>
         <Input
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          placeholder="N° de commande ou client"
-          aria-label="Filtrer les commandes"
+          placeholder="Order # or customer name"
+          aria-label="Filter orders"
           h="42px"
           maxW={{ md: "280px" }}
           bg="bg.subtle"
@@ -94,28 +129,28 @@ export default function OrdersPage() {
         rows={rows}
         rowKey={(o) => o.id}
         onRowClick={(o) => setOpenId(o.id)}
-        empty="Aucune commande ne correspond à ce filtre."
+        empty="No orders match this filter."
         columns={[
           {
             key: "id",
-            header: "Commande",
+            header: "Order #",
             render: (o) => (
-              <Text fontWeight="600" color="gold.300">
+              <Text fontWeight="600" color="gold.500">
                 {o.orderNumber || o.id}
               </Text>
             ),
           },
           { key: "date", header: "Date", render: (o) => dateShort(o.date || o.createdAt), hideBelow: "md" },
-          { key: "client", header: "Client", render: (o) => userOf(o.userId)?.name ?? o.name ?? "Client invité" },
+          { key: "client", header: "Customer", render: (o) => userOf(o.userId)?.name ?? o.name ?? "Guest Customer" },
           {
             key: "pay",
-            header: "Paiement",
+            header: "Payment",
             render: (o) => (
-              <Tag tone={o.paid ? "success" : "gold"}>{o.paid ? "Payée" : "À encaisser"}</Tag>
+              <Tag tone={o.paid ? "success" : "gold"}>{o.paid ? "Paid" : "Pending"}</Tag>
             ),
             hideBelow: "lg",
           },
-          { key: "status", header: "Statut", render: (o) => <StatusTag status={o.status} /> },
+          { key: "status", header: "Status", render: (o) => <StatusTag status={o.status} /> },
           { key: "total", header: "Total", align: "right", render: (o) => price(o.total) },
           {
             key: "actions",
@@ -129,35 +164,35 @@ export default function OrdersPage() {
                   px={2.5}
                   fontSize="12px"
                   onClick={() => setOpenId(o.id)}
-                  title="Consulter les détails"
+                  title="View order details"
                 >
                   <Eye size={13} style={{ marginRight: 4 }} />
-                  Détails
+                  Details
                 </Btn>
-                {o.status === "À préparer" && (
+                {(o.status === "À préparer" || o.status === "Processing") && (
                   <Btn
                     look="outline"
                     h="32px"
                     px={2.5}
                     fontSize="11px"
                     onClick={() => setOrderStatus(o.id, "Expédiée")}
-                    title="Marquer comme expédiée"
+                    title="Mark as Shipped"
                   >
                     <Truck size={13} style={{ marginRight: 4 }} />
-                    Expédier
+                    Ship
                   </Btn>
                 )}
-                {o.status === "Expédiée" && (
+                {(o.status === "Expédiée" || o.status === "Shipped") && (
                   <Btn
                     look="outline"
                     h="32px"
                     px={2.5}
                     fontSize="11px"
                     onClick={() => setOrderStatus(o.id, "Livrée")}
-                    title="Marquer comme livrée"
+                    title="Mark as Delivered"
                   >
                     <CheckCircle2 size={13} style={{ marginRight: 4 }} />
-                    Livrer
+                    Deliver
                   </Btn>
                 )}
               </HStack>
@@ -166,20 +201,20 @@ export default function OrdersPage() {
         ]}
       />
 
-      {/* MODAL CLASSIQUE DE GESTION DE COMMANDE */}
+      {/* ORDER DETAILS MODAL */}
       <Modal
         open={!!open}
         onClose={() => setOpenId(null)}
         maxW="600px"
-        title={open ? `Commande ${open.orderNumber || open.id}` : ""}
+        title={open ? `Order #${open.orderNumber || open.id}` : ""}
         subtitle={open ? dateLong(open.date || open.createdAt) : undefined}
         footer={
           open && (
             <Flex w="full" justify="space-between" align="center" gap={3}>
               <Btn look="outline" onClick={() => setOpenId(null)}>
-                Fermer
+                Close
               </Btn>
-              {open.status === "À préparer" ? (
+              {open.status === "À préparer" || open.status === "Processing" ? (
                 <Btn
                   onClick={() => {
                     setOrderStatus(open.id, "Expédiée");
@@ -187,9 +222,9 @@ export default function OrdersPage() {
                   }}
                 >
                   <Truck size={15} style={{ marginRight: 6 }} />
-                  Marquer comme expédiée
+                  Mark as Shipped
                 </Btn>
-              ) : open.status === "Expédiée" ? (
+              ) : open.status === "Expédiée" || open.status === "Shipped" ? (
                 <Btn
                   onClick={() => {
                     setOrderStatus(open.id, "Livrée");
@@ -197,7 +232,7 @@ export default function OrdersPage() {
                   }}
                 >
                   <CheckCircle2 size={15} style={{ marginRight: 6 }} />
-                  Marquer comme livrée
+                  Mark as Delivered
                 </Btn>
               ) : null}
             </Flex>
@@ -207,31 +242,45 @@ export default function OrdersPage() {
         {open && (
           <Flex direction="column" gap={6}>
             <SelectField
-              label="Statut de la commande"
+              label="Order Status"
               value={open.status}
               onChange={(v) => setOrderStatus(open.id, v)}
-              options={statuses.map((s) => ({ value: s, label: s }))}
+              options={statusList.map((s) => ({ value: s.value, label: s.label }))}
             />
 
             <Box p={4} borderRadius="lg" bg="bg.panel" borderWidth="1px" borderColor="border">
-              <Text fontSize="12px" fontWeight="600" textTransform="uppercase" letterSpacing="0.08em" color="gold.400" mb={2}>
-                Coordonnées de livraison
+              <Text fontSize="12px" fontWeight="600" textTransform="uppercase" letterSpacing="0.08em" color="gold.500" mb={2}>
+                Shipping & Customer Details
               </Text>
-              <Text fontWeight="600" fontSize="15px">{userOf(open.userId)?.name ?? open.name ?? "Client"}</Text>
-              <Text fontSize="sm" color="fg.muted">{userOf(open.userId)?.phone ?? open.phone}</Text>
-              <Text fontSize="sm" color="fg.muted">{open.address}, {open.city}</Text>
+              <Text fontWeight="600" fontSize="15px">
+                {userOf(open.userId)?.name ?? open.name ?? "Customer"}
+              </Text>
+              <Text fontSize="sm" color="fg.muted">
+                {userOf(open.userId)?.email ?? open.email}
+              </Text>
+              <Text fontSize="sm" color="fg.muted">
+                {userOf(open.userId)?.phone ?? open.phone}
+              </Text>
+              <Text fontSize="sm" color="fg.muted">
+                {open.address}, {open.city}
+              </Text>
+              {open.note && (
+                <Text fontSize="xs" color="fg.subtle" mt={2} fontStyle="italic">
+                  Note: {open.note}
+                </Text>
+              )}
             </Box>
 
             <Box>
-              <Text fontSize="12px" fontWeight="600" textTransform="uppercase" letterSpacing="0.08em" color="gold.400" mb={3}>
-                Articles commandés
+              <Text fontSize="12px" fontWeight="600" textTransform="uppercase" letterSpacing="0.08em" color="gold.500" mb={3}>
+                Ordered Items
               </Text>
               <Box borderWidth="1px" borderColor="border" borderRadius="lg" overflow="hidden">
                 {open.lines && open.lines.length > 0
                   ? open.lines.map((l, i) => (
                       <Flex key={l.productId || i} justify="space-between" p={3} borderTopWidth={i ? "1px" : 0} borderColor="border" fontSize="sm">
                         <Text>
-                          {products.find((p) => p.id === l.productId)?.name ?? "Plante médicinale"} × {l.qty}
+                          {products.find((p) => p.id === l.productId || p.slug === l.productId)?.name ?? "Product"} × {l.qty}
                         </Text>
                         <Text fontWeight="600">{price(l.price * l.qty)}</Text>
                       </Flex>
@@ -240,7 +289,7 @@ export default function OrdersPage() {
                   ? open.items.map((it, i) => (
                       <Flex key={it.id || i} justify="space-between" p={3} borderTopWidth={i ? "1px" : 0} borderColor="border" fontSize="sm">
                         <Text>
-                          {it.product?.name ?? "Plante médicinale"} × {it.qty}
+                          {it.product?.name ?? "Product"} × {it.qty}
                         </Text>
                         <Text fontWeight="600">{price(it.price * it.qty)}</Text>
                       </Flex>
@@ -251,26 +300,26 @@ export default function OrdersPage() {
 
             <Flex direction="column" gap={2} fontSize="sm" pt={4} borderTopWidth="1px" borderColor="border">
               <Flex justify="space-between">
-                <Text color="fg.muted">Sous-total</Text>
+                <Text color="fg.muted">Subtotal</Text>
                 <Text>{price(open.subtotal)}</Text>
               </Flex>
               {open.discount > 0 && (
                 <Flex justify="space-between">
-                  <Text color="fg.muted">Remise {open.promoCode ? `(${open.promoCode})` : ""}</Text>
+                  <Text color="fg.muted">Discount {open.promoCode ? `(${open.promoCode})` : ""}</Text>
                   <Text color="#86CFA2">− {price(open.discount)}</Text>
                 </Flex>
               )}
               <Flex justify="space-between">
-                <Text color="fg.muted">Livraison</Text>
-                <Text>{open.shipping ? price(open.shipping) : "Offerte"}</Text>
+                <Text color="fg.muted">Shipping</Text>
+                <Text>{open.shipping ? price(open.shipping) : "Free"}</Text>
               </Flex>
               <Flex justify="space-between" fontWeight="700" fontSize="16px" pt={2} borderTopWidth="1px" borderColor="border.subtle">
                 <Text>Total</Text>
-                <Text color="gold.300">{price(open.total)}</Text>
+                <Text color="gold.500">{price(open.total)}</Text>
               </Flex>
               <Flex justify="space-between" pt={2}>
-                <Text color="fg.muted">Mode de paiement</Text>
-                <Text>{open.payment}</Text>
+                <Text color="fg.muted">Payment Method</Text>
+                <Text fontWeight="600">{open.payment}</Text>
               </Flex>
             </Flex>
           </Flex>

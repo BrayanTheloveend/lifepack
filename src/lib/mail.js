@@ -170,7 +170,7 @@ export function generateOrderEmailHtml({ order, user, items, clientPassword }) {
                 L I F E P A C K
               </h1>
               <p style="margin: 6px 0 0; font-size: 12px; color: #B87A04; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 600;">
-                Confidential Herbalism
+                Craft Cannabis Dispensary
               </p>
             </td>
           </tr>
@@ -178,11 +178,11 @@ export function generateOrderEmailHtml({ order, user, items, clientPassword }) {
           <!-- Intro -->
           <tr>
             <td style="padding: 30px 30px 20px;">
-              <h2 style="margin: 0 0 12px; font-family: ${FONT_TITLE}; font-size: 20px; color: #f2f4f2; font-weight: 500;">
+              <h2 style="margin: 0 0 12px; font-family: ${FONT_TITLE}; font-size: 20px; color: #181C18; font-weight: 500;">
                 Thank you for your order, ${esc(firstName)}.
               </h2>
-              <p style="margin: 0; font-size: 14px; line-height: 1.6; color: #9da89d;">
-                Your selection of rare harvests has been passed to our workshop. Each batch is prepared with the utmost care and shipped in discreet, sealed packaging.
+              <p style="margin: 0; font-size: 14px; line-height: 1.6; color: #525A50;">
+                Your craft cannabis selection has been reserved and is being carefully prepared. All shipments are 100% smell-proof and vacuum-sealed for discreet, reliable delivery.
               </p>
             </td>
           </tr>
@@ -306,10 +306,10 @@ export function generateOrderEmailHtml({ order, user, items, clientPassword }) {
           <tr>
             <td align="center" style="padding: 24px 30px; background-color: #EAE3D5; border-top: 1px solid #D8CEBC;">
               <p style="margin: 0 0 6px; font-size: 13px; color: #181C18; font-weight: 600;">
-                Assistance & Ligne directe : <a href="mailto:Lifepacks44@gmail.com" style="color: #9C6304; text-decoration: none;">Lifepacks44@gmail.com</a> &bull; <a href="tel:+13512295271" style="color: #181C18; text-decoration: none;">+1 (351) 229-5271</a>
+                Support & Direct Assistance: <a href="mailto:Lifepacks44@gmail.com" style="color: #9C6304; text-decoration: none;">Lifepacks44@gmail.com</a> &bull; <a href="tel:+13512295271" style="color: #181C18; text-decoration: none;">+1 (351) 229-5271</a>
               </p>
               <p style="margin: 0; font-size: 11px; color: #727B70;">
-                Lifepack © ${new Date().getFullYear()} — Maison d'herboristerie d'exception. Vos communications restent strictement confidentielles.
+                Lifepack © ${new Date().getFullYear()} — Premier Craft Cannabis Dispensary. 21+ adult use only. All orders are discreetly vacuum-sealed.
               </p>
             </td>
           </tr>

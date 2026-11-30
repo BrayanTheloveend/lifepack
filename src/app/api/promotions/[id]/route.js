@@ -5,7 +5,7 @@ export async function DELETE(request, { params }) {
   try {
     const { id } = await params;
     if (!id) {
-      return NextResponse.json({ success: false, message: "ID requis." }, { status: 400 });
+      return NextResponse.json({ success: false, message: "ID is required." }, { status: 400 });
     }
 
     if (process.env.DATABASE_URL) {
@@ -14,11 +14,11 @@ export async function DELETE(request, { params }) {
       });
     }
 
-    return NextResponse.json({ success: true, message: "Promotion supprimée." });
+    return NextResponse.json({ success: true, message: "Promotion deleted." });
   } catch (error) {
-    console.error(`Erreur DELETE /api/promotions/[id] :`, error);
+    console.error(`DELETE /api/promotions/[id] error:`, error);
     return NextResponse.json(
-      { success: false, message: "Impossible de supprimer la promotion", error: error.message },
+      { success: false, message: "Unable to delete promotion", error: error.message },
       { status: 500 }
     );
   }
@@ -49,9 +49,9 @@ export async function PUT(request, { params }) {
 
     return NextResponse.json({ success: true, data: { id, ...body }, source: "mock" });
   } catch (error) {
-    console.error(`Erreur PUT /api/promotions/[id] :`, error);
+    console.error(`PUT /api/promotions/[id] error:`, error);
     return NextResponse.json(
-      { success: false, message: "Impossible de modifier la promotion", error: error.message },
+      { success: false, message: "Unable to update promotion", error: error.message },
       { status: 500 }
     );
   }

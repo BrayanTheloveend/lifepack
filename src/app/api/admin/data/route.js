@@ -8,13 +8,13 @@ export async function GET() {
         {
           success: false,
           reassuring: true,
-          message: "Connexion à la base de données en cours de configuration.",
+          message: "Database connection in progress.",
         },
         { status: 503 }
       );
     }
 
-    // Récupération simultanée des données en direct depuis Supabase
+    // Fetch live data from Supabase
     const [dbProducts, dbOrders, dbUsers, dbCodes, dbPromotions] = await Promise.all([
       prisma.product.findMany({
         orderBy: { createdAt: "desc" },
@@ -52,12 +52,14 @@ export async function GET() {
       }),
     ]);
 
-    // Adaptation des formats pour compatibilité avec l'interface
     const formattedOrders = dbOrders.map((o) => ({
       id: o.orderNumber || o.id,
       realId: o.id,
       date: o.createdAt.toISOString(),
       userId: o.userId,
+      name: o.user?.name || "Customer",
+      email: o.user?.email || "",
+      phone: o.user?.phone || "",
       user: o.user,
       status: o.status,
       subtotal: o.subtotal,
@@ -95,7 +97,7 @@ export async function GET() {
       id: c.id,
       code: c.code,
       ownerId: c.userId,
-      ownerName: c.user?.name || "Administration",
+      ownerName: c.user?.name || "Lifepack Admin",
       uses: c.uses,
       limit: c.limit,
       status: c.status,
@@ -126,12 +128,12 @@ export async function GET() {
       },
     });
   } catch (error) {
-    console.error("Erreur GET /api/admin/data :", error);
+    console.error("GET /api/admin/data error:", error);
     return NextResponse.json(
       {
         success: false,
         reassuring: true,
-        message: "Nos services sécurisés synchronisent les données en arrière-plan. Vos enregistrements sont préservés.",
+        message: "Secure data synchronization in progress. Your records are preserved.",
         error: error.message,
       },
       { status: 500 }

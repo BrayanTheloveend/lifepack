@@ -17,7 +17,7 @@ export function StoreProvider({ children }) {
 
   useEffect(() => {
     try {
-      const stored = localStorage.getItem("herbaria_client_user");
+      const stored = localStorage.getItem("lifepack_client_user");
       if (stored) {
         setClientUser(JSON.parse(stored));
       }
@@ -27,14 +27,14 @@ export function StoreProvider({ children }) {
   const loginClient = useCallback((user) => {
     setClientUser(user);
     try {
-      localStorage.setItem("herbaria_client_user", JSON.stringify(user));
+      localStorage.setItem("lifepack_client_user", JSON.stringify(user));
     } catch (e) {}
   }, []);
 
   const logoutClient = useCallback(() => {
     setClientUser(null);
     try {
-      localStorage.removeItem("herbaria_client_user");
+      localStorage.removeItem("lifepack_client_user");
     } catch (e) {}
   }, []);
 
@@ -51,11 +51,11 @@ export function StoreProvider({ children }) {
         setPromotions(json.data.promotions || []);
         setCodes(json.data.codes || []);
       } else {
-        setError(json.message || "Synchronisation temporaire en cours. Vos données sont préservées.");
+        setError(json.message || "Sync in progress. Your data is being safely loaded.");
       }
     } catch (err) {
-      console.error("Erreur de chargement des données depuis la base :", err);
-      setError("Connexion sécurisée en cours d'établissement. Vos récoltes et commandes sont protégées.");
+      console.error("Error loading data from database:", err);
+      setError("Secure connection in progress. Your data is safe.");
     } finally {
       setLoading(false);
     }
@@ -66,24 +66,41 @@ export function StoreProvider({ children }) {
   }, [fetchData]);
 
   const upsertProduct = useCallback(async (p) => {
-    setProducts((l) => upsert(l, p, (x) => x.id === p.id));
+    // Optimistic local update
+    setProducts((l) => upsert(l, p, (x) => x.id === p.id || (p.slug && x.slug === p.slug)));
     try {
-      await fetch("/api/products", {
+      const res = await fetch("/api/products", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(p),
       });
+      const json = await res.json();
+      if (json.success && json.data) {
+        setProducts((l) =>
+          upsert(
+            l,
+            json.data,
+            (x) => x.id === p.id || x.id === json.data.id || (p.slug && x.slug === json.data.slug)
+          )
+        );
+        return { success: true, data: json.data };
+      }
+      return { success: false, message: json.message || "Failed to save product." };
     } catch (e) {
-      console.warn("Erreur synchronisation produit DB:", e);
+      console.warn("Error synchronizing product with DB:", e);
+      return { success: false, message: e.message };
     }
   }, []);
 
-  const deleteProduct = useCallback(async (id) => {
-    setProducts((l) => l.filter((p) => p.id !== id));
+  const deleteProduct = useCallback(async (idOrSlug) => {
+    setProducts((l) => l.filter((p) => p.id !== idOrSlug && p.slug !== idOrSlug));
     try {
-      await fetch(`/api/products/${id}`, { method: "DELETE" });
+      const res = await fetch(`/api/products/${idOrSlug}`, { method: "DELETE" });
+      const json = await res.json();
+      return json;
     } catch (e) {
-      console.warn("Erreur suppression produit DB:", e);
+      console.warn("Error deleting product from DB:", e);
+      return { success: false, message: e.message };
     }
   }, []);
 
@@ -96,7 +113,7 @@ export function StoreProvider({ children }) {
         body: JSON.stringify(o),
       });
     } catch (e) {
-      console.warn("Erreur enregistrement commande DB:", e);
+      console.warn("Error saving order to DB:", e);
     }
   }, []);
 
@@ -109,7 +126,7 @@ export function StoreProvider({ children }) {
         body: JSON.stringify({ status }),
       });
     } catch (e) {
-      console.warn("Erreur mise à jour statut commande DB:", e);
+      console.warn("Error updating order status in DB:", e);
     }
   }, []);
 
@@ -122,7 +139,7 @@ export function StoreProvider({ children }) {
         body: JSON.stringify(u),
       });
     } catch (e) {
-      console.warn("Erreur mise à jour utilisateur DB:", e);
+      console.warn("Error updating user in DB:", e);
     }
   }, []);
 
@@ -139,7 +156,7 @@ export function StoreProvider({ children }) {
         setPromotions((l) => upsert(l, json.data, (x) => x.id === p.id || x.id === json.data.id));
       }
     } catch (e) {
-      console.warn("Erreur synchronisation promotion DB:", e);
+      console.warn("Error syncing promotion with DB:", e);
     }
   }, []);
 
@@ -148,7 +165,7 @@ export function StoreProvider({ children }) {
     try {
       await fetch(`/api/promotions/${id}`, { method: "DELETE" });
     } catch (e) {
-      console.warn("Erreur suppression promotion DB:", e);
+      console.warn("Error deleting promotion from DB:", e);
     }
   }, []);
 
@@ -163,11 +180,15 @@ export function StoreProvider({ children }) {
   const checkCode = useCallback(
     (raw) => {
       const value = raw.trim().toUpperCase();
-      if (!value) return { ok: false, reason: "Saisissez le code reçu de votre parrain." };
+      if (!value) return { ok: false, reason: "Please enter your referral code." };
       const found = codes.find((c) => c.code === value);
-      if (!found) return { ok: false, reason: "Ce code n'existe pas. Vérifiez-le auprès de votre parrain." };
-      if (found.status === "Révoqué") return { ok: false, reason: "Ce code a été révoqué." };
-      if (found.uses >= found.limit) return { ok: false, reason: "Ce code a atteint sa limite d'utilisation." };
+      if (!found) return { ok: false, reason: "This code does not exist. Please check with your sponsor." };
+      if (found.status === "Révoqué" || found.status === "Revoked") {
+        return { ok: false, reason: "This code has been revoked." };
+      }
+      if (found.uses >= found.limit) {
+        return { ok: false, reason: "This code has reached its usage limit." };
+      }
       return { ok: true, code: found };
     },
     [codes]
@@ -194,12 +215,12 @@ export function StoreProvider({ children }) {
       logoutClient,
       currentUser: clientUser || users[0] || {
         id: "admin",
-        name: "Amina Ndongo",
-        email: "amina@herbaria.com",
-        phone: "+33 6 12 34 56 78",
-        city: "Paris",
+        name: "Admin User",
+        email: "Lifepacks44@gmail.com",
+        phone: "+1 (351) 229-5271",
+        city: "Los Angeles",
         joinedAt: new Date().toISOString(),
-        code: "HERBA-2026",
+        code: "LIFE-2026",
       },
       loading,
       error,
@@ -249,6 +270,6 @@ export function StoreProvider({ children }) {
 
 export function useStore() {
   const v = useContext(Ctx);
-  if (!v) throw new Error("useStore doit être utilisé dans <StoreProvider>");
+  if (!v) throw new Error("useStore must be used within <StoreProvider>");
   return v;
 }

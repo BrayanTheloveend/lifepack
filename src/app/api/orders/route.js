@@ -119,9 +119,59 @@ export async function POST(request) {
       const finalTotal = Math.max(0, totals.subtotal - totals.discount + finalShipping);
       const shippingLabel = isOvernight
         ? "Overnight Priority (Next Day Guaranteed · $55)"
-        : `Regular Delivery (USPS/UPS · 2-3 Days · ${finalShipping === 0 ? "Free" : `$${finalShipping}`})`;
+        : `Regular Delivery (USPS/UPS · 2-3 Days · $${finalShipping})`;
 
-      // 3. Generate incremental order number
+      // 3. Resolve or create client User account before order creation
+      let clientUser = null;
+      let generatedPassword = null;
+      const targetEmail = (email || body.email || "").trim().toLowerCase();
+
+      if (userId && userId !== "guest") {
+        clientUser = await prisma.user.findUnique({ where: { id: userId } });
+      }
+
+      if (!clientUser && targetEmail) {
+        clientUser = await prisma.user.findFirst({
+          where: { email: { equals: targetEmail, mode: "insensitive" } },
+        });
+
+        if (!clientUser) {
+          generatedPassword = "LIFE-" + Math.floor(1000 + Math.random() * 9000);
+          clientUser = await prisma.user.create({
+            data: {
+              name: name || "Lifepack Member",
+              email: targetEmail,
+              phone: phone || null,
+              city: city || null,
+              address: address || null,
+              password: generatedPassword,
+              role: "CLIENT",
+            },
+          });
+        } else if (!clientUser.password) {
+          generatedPassword = "LIFE-" + Math.floor(1000 + Math.random() * 9000);
+          clientUser = await prisma.user.update({
+            where: { id: clientUser.id },
+            data: { password: generatedPassword },
+          });
+        }
+      }
+
+      if (!clientUser) {
+        const guestEmail = `guest_${Date.now()}_${Math.floor(Math.random() * 10000)}@lifepack.local`;
+        clientUser = await prisma.user.create({
+          data: {
+            name: name || "Guest Customer",
+            email: guestEmail,
+            phone: phone || null,
+            city: city || null,
+            address: address || null,
+            role: "CLIENT",
+          },
+        });
+      }
+
+      // 4. Generate incremental order number
       const lastOrder = await prisma.order.findFirst({
         orderBy: { createdAt: "desc" },
         select: { orderNumber: true },
@@ -134,7 +184,7 @@ export async function POST(request) {
       }
       const orderNumber = `LP-${nextNum}`;
 
-      // 4. Prisma transaction
+      // 5. Prisma transaction
       const order = await prisma.$transaction(async (tx) => {
         // Decrement stock
         for (const line of lines) {
@@ -156,14 +206,14 @@ export async function POST(request) {
         return tx.order.create({
           data: {
             orderNumber,
-            userId: userId || "guest",
+            userId: clientUser.id,
             status: "À préparer",
             subtotal: totals.subtotal,
             discount: totals.discount,
             shipping: finalShipping,
             total: finalTotal,
             promoCode: promo?.code || null,
-            payment: payment || "Web3 Direct",
+            payment: payment || "Direct Crypto (USDT & BTC)",
             paid: false,
             city,
             address,
@@ -180,46 +230,7 @@ export async function POST(request) {
         });
       });
 
-      // 5. Send order confirmation email
-      let clientUser = null;
-      let generatedPassword = null;
-      const targetEmail = (email || body.email || "").trim().toLowerCase();
-
-      if (targetEmail) {
-        clientUser = await prisma.user.findFirst({
-          where: { email: { equals: targetEmail, mode: "insensitive" } },
-        });
-
-        if (!clientUser) {
-          generatedPassword = "LIFE-" + Math.floor(1000 + Math.random() * 9000);
-          clientUser = await prisma.user.create({
-            data: {
-              name: name || "Lifepack Member",
-              email: targetEmail,
-              phone: phone || null,
-              city: city || null,
-              address: address || null,
-              password: generatedPassword,
-              role: "CLIENT",
-            },
-          });
-          await prisma.order.update({
-            where: { id: order.id },
-            data: { userId: clientUser.id },
-          });
-        } else if (!clientUser.password) {
-          generatedPassword = "LIFE-" + Math.floor(1000 + Math.random() * 9000);
-          clientUser = await prisma.user.update({
-            where: { id: clientUser.id },
-            data: { password: generatedPassword },
-          });
-        }
-      }
-
-      if (!clientUser) {
-        clientUser = { name: name || "Lifepack Member", email: targetEmail, phone };
-      }
-
+      // 6. Send order confirmation email
       try {
         await sendOrderConfirmationEmail({
           order: {

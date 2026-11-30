@@ -79,7 +79,7 @@ export function SiteHeader() {
                 Direct:
               </Text>
               <Text as="span" color="fg">
-                +1 (351) 229-5271
+                 +1 (530) 322-0312
               </Text>
             </Box>
             <Box

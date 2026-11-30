@@ -95,7 +95,7 @@ export function SiteFooter() {
                     _hover={{ color: "gold.500", textDecoration: "underline" }}
                     transition="color .2s"
                   >
-                    +1 (351) 229-5271
+                    +1 (530) 322-0312
                   </Box>
                 </Box>
               </Flex>

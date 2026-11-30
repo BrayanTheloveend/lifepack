@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { products as fallbackProducts } from "@/data/products";
+import { verifyAdminSession } from "@/lib/auth-admin";
 
 // Helper to find a product by either id or slug
 async function findProductByIdOrSlug(param) {
@@ -71,6 +72,14 @@ export async function GET(request, { params }) {
 
 export async function PUT(request, { params }) {
   try {
+    const isAuthed = await verifyAdminSession();
+    if (!isAuthed) {
+      return NextResponse.json(
+        { success: false, message: "Unauthorized: Administrator privileges required to update products." },
+        { status: 401 }
+      );
+    }
+
     const { slug } = await params;
     const body = await request.json();
     const {
@@ -131,6 +140,14 @@ export async function PUT(request, { params }) {
 
 export async function DELETE(request, { params }) {
   try {
+    const isAuthed = await verifyAdminSession();
+    if (!isAuthed) {
+      return NextResponse.json(
+        { success: false, message: "Unauthorized: Administrator privileges required to delete products." },
+        { status: 401 }
+      );
+    }
+
     const { slug } = await params;
     const existing = await findProductByIdOrSlug(slug);
 

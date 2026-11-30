@@ -5,7 +5,11 @@ import { users as fallbackUsers } from "@/data/users";
 export async function GET(request) {
   try {
     const { searchParams } = new URL(request.url);
-    const id = searchParams.get("id") || fallbackUsers[0].id;
+    const id = searchParams.get("id");
+
+    if (!id) {
+      return NextResponse.json({ success: false, message: "User ID is required" }, { status: 400 });
+    }
 
     if (process.env.DATABASE_URL) {
       const user = await prisma.user.findUnique({
@@ -22,10 +26,12 @@ export async function GET(request) {
       });
 
       if (!user) {
-        return NextResponse.json({ success: false, message: "Utilisateur non trouvé" }, { status: 404 });
+        return NextResponse.json({ success: false, message: "User not found" }, { status: 404 });
       }
 
-      return NextResponse.json({ success: true, data: user });
+      // Sanitize: never expose password hash
+      const { password: _p, ...safeUser } = user;
+      return NextResponse.json({ success: true, data: safeUser });
     }
 
     return NextResponse.json({ success: true, data: fallbackUsers[0], source: "mock" });

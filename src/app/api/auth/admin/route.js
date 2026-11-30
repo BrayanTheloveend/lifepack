@@ -1,13 +1,13 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { prisma } from "@/lib/prisma";
+import { ADMIN_COOKIE, createAdminSessionToken, verifyAdminSession } from "@/lib/auth-admin";
 
-export const ADMIN_COOKIE = "lifepack_admin_session";
+export { ADMIN_COOKIE };
 
 export async function GET() {
-  const cookieStore = await cookies();
-  const session = cookieStore.get(ADMIN_COOKIE)?.value;
-  return NextResponse.json({ authenticated: session === "1" });
+  const authenticated = await verifyAdminSession();
+  return NextResponse.json({ authenticated });
 }
 
 export async function POST(request) {
@@ -61,9 +61,10 @@ export async function POST(request) {
       );
     }
 
-    // Set secure admin session cookie
+    // Generate cryptographic signed session token
+    const token = createAdminSessionToken();
     const cookieStore = await cookies();
-    cookieStore.set(ADMIN_COOKIE, "1", {
+    cookieStore.set(ADMIN_COOKIE, token, {
       path: "/",
       maxAge: 7 * 24 * 60 * 60, // 7 days
       sameSite: "lax",

@@ -1,8 +1,21 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { verifyAdminSession } from "@/lib/auth-admin";
 
 export async function GET() {
   try {
+    const isAuthed = await verifyAdminSession();
+
+    if (!isAuthed) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "Unauthorized: Administrator access required.",
+        },
+        { status: 401 }
+      );
+    }
+
     if (!process.env.DATABASE_URL) {
       return NextResponse.json(
         {

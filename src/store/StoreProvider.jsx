@@ -14,6 +14,7 @@ export function StoreProvider({ children }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [clientUser, setClientUser] = useState(null);
+  const [isAdminUser, setIsAdminUser] = useState(false);
 
   useEffect(() => {
     try {
@@ -38,32 +39,65 @@ export function StoreProvider({ children }) {
     } catch (e) {}
   }, []);
 
-  const fetchData = useCallback(async () => {
+  // 1. Public data loader: ONLY public products and public promotions
+  const fetchPublicData = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const [prodRes, promoRes] = await Promise.all([
+        fetch("/api/products"),
+        fetch("/api/promotions").catch(() => null),
+      ]);
+      const prodJson = await prodRes.json();
+      if (prodRes.ok && prodJson.success) {
+        setProducts(prodJson.data || []);
+      }
+      if (promoRes && promoRes.ok) {
+        const promoJson = await promoRes.json();
+        if (promoJson.success) {
+          setPromotions(promoJson.data || []);
+        }
+      }
+    } catch (err) {
+      console.warn("Public catalog load:", err);
+      setError("Secure connection in progress. Products are loading.");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  // 2. Admin data loader: ONLY called when administrator is logged in
+  const fetchAdminData = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
       const res = await fetch("/api/admin/data");
       const json = await res.json();
       if (res.ok && json.success) {
+        setIsAdminUser(true);
         setProducts(json.data.products || []);
         setOrders(json.data.orders || []);
         setUsers(json.data.users || []);
         setPromotions(json.data.promotions || []);
         setCodes(json.data.codes || []);
       } else {
-        setError(json.message || "Sync in progress. Your data is being safely loaded.");
+        if (res.status === 401) {
+          setIsAdminUser(false);
+        }
+        setError(json.message || "Failed to load admin records.");
       }
     } catch (err) {
-      console.error("Error loading data from database:", err);
-      setError("Secure connection in progress. Your data is safe.");
+      console.error("Error loading admin data:", err);
+      setError("Secure connection in progress.");
     } finally {
       setLoading(false);
     }
   }, []);
 
+  // On public mount: only load public products/promotions (never load admin data!)
   useEffect(() => {
-    fetchData();
-  }, [fetchData]);
+    fetchPublicData();
+  }, [fetchPublicData]);
 
   const upsertProduct = useCallback(async (p) => {
     // Optimistic local update
@@ -107,13 +141,19 @@ export function StoreProvider({ children }) {
   const addOrder = useCallback(async (o) => {
     setOrders((l) => [o, ...l]);
     try {
-      await fetch("/api/orders", {
+      const res = await fetch("/api/orders", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(o),
       });
+      const json = await res.json();
+      if (json.success && json.data) {
+        return { success: true, data: json.data };
+      }
+      return { success: false, message: json.message };
     } catch (e) {
       console.warn("Error saving order to DB:", e);
+      return { success: false, message: e.message };
     }
   }, []);
 
@@ -203,6 +243,13 @@ export function StoreProvider({ children }) {
     setPromotions((l) => l.map((p) => (p.code === code ? { ...p, uses: p.uses + 1 } : p)));
   }, []);
 
+  const clearAdminData = useCallback(() => {
+    setIsAdminUser(false);
+    setOrders([]);
+    setUsers([]);
+    setCodes([]);
+  }, []);
+
   const value = useMemo(
     () => ({
       products,
@@ -213,18 +260,14 @@ export function StoreProvider({ children }) {
       clientUser,
       loginClient,
       logoutClient,
-      currentUser: clientUser || users[0] || {
-        id: "admin",
-        name: "Admin User",
-        email: "Lifepacks44@gmail.com",
-        phone: "+1 (351) 229-5271",
-        city: "Los Angeles",
-        joinedAt: new Date().toISOString(),
-        code: "LIFE-2026",
-      },
+      currentUser: clientUser,
       loading,
       error,
-      refetch: fetchData,
+      isAdminUser,
+      fetchAdminData,
+      fetchPublicData,
+      clearAdminData,
+      refetch: isAdminUser ? fetchAdminData : fetchPublicData,
       upsertProduct,
       deleteProduct,
       addOrder,
@@ -249,7 +292,10 @@ export function StoreProvider({ children }) {
       logoutClient,
       loading,
       error,
-      fetchData,
+      isAdminUser,
+      fetchAdminData,
+      fetchPublicData,
+      clearAdminData,
       upsertProduct,
       deleteProduct,
       addOrder,

@@ -6,6 +6,17 @@ import { promotions } from "../src/data/promotions.js";
 
 const prisma = new PrismaClient();
 
+
+if (process.env.NODE_ENV === "production" && process.env.ALLOW_SEED !== "true") {
+  console.error("Seed bloqué en production. Définissez ALLOW_SEED=true pour forcer.");
+  process.exit(1);
+}
+
+if (!process.argv.includes("--confirm")) {
+  console.error("Ajoutez --confirm pour exécuter le seed : npm run db:seed -- --confirm");
+  process.exit(1);
+}
+
 async function main() {
   if (
     !process.env.DATABASE_URL ||

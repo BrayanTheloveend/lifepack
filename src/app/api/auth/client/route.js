@@ -79,15 +79,17 @@ export async function POST(request) {
         );
       }
 
-      // 4. Verify password if account has one and password was provided
-      if (password && user.password && user.password.toLowerCase() !== password.toLowerCase()) {
-        return NextResponse.json(
-          {
-            success: false,
-            message: "Incorrect password. Please verify and try again.",
-          },
-          { status: 401 }
-        );
+      // 4. Verify password if account has a configured password
+      if (user.password) {
+        if (!password || user.password.toLowerCase() !== password.toLowerCase()) {
+          return NextResponse.json(
+            {
+              success: false,
+              message: "Incorrect password. Please verify and try again.",
+            },
+            { status: 401 }
+          );
+        }
       }
 
       const clientData = {

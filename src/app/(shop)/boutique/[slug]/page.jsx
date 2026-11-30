@@ -290,7 +290,7 @@ export default function ProductPage() {
         <Box>
           <Flex gap={2} mb={4} wrap="wrap" align="center">
             {p.badge && <Tag tone="gold">{p.badge}</Tag>}
-            <Tag>{p.category}</Tag>
+            <Tag>{p.kind}</Tag>
             <Tag tone={s.tone}>{s.text}</Tag>
           </Flex>
 

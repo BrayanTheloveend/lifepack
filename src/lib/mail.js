@@ -310,7 +310,7 @@ export function generateOrderEmailHtml({ order, user, items, clientPassword }) {
           <tr>
             <td align="center" style="padding: 24px 30px; background-color: #EAE3D5; border-top: 1px solid #D8CEBC;">
               <p style="margin: 0 0 6px; font-size: 13px; color: #181C18; font-weight: 600;">
-                Support & Direct Assistance: <a href="mailto:Lifepacks44@gmail.com" style="color: #9C6304; text-decoration: none;">Lifepacks44@gmail.com</a> &bull; <a href="tel:+13512295271" style="color: #181C18; text-decoration: none;">+1 (351) 229-5271</a>
+                Support & Direct Assistance: <a href="mailto:Lifepacks44@gmail.com" style="color: #9C6304; text-decoration: none;">Lifepacks44@gmail.com</a> &bull; <a href="https://wa.me/15303220312?text=Hello%2C%20I%20would%20like%20to%20get%20more%20information%20about%20my%20order." style="color: #181C18; text-decoration: none;">+1 (530) 322-0312</a>
               </p>
               <p style="margin: 0; font-size: 11px; color: #727B70;">
                 Lifepack © ${new Date().getFullYear()} — Premier Craft Cannabis Dispensary. 21+ adult use only. All orders are discreetly vacuum-sealed.

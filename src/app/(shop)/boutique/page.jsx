@@ -146,7 +146,11 @@ export default function ShopPage() {
             <TabBar
               value={cat}
               onChange={setCat}
-              items={categoriesList.map((c) => ({ value: c, label: c, count: counts(c) }))}
+              items={categoriesList.map((c) => ({
+                value: c,
+                label: c === "All" ? "All Strains" : c.charAt(0).toUpperCase() + c.slice(1),
+                count: counts(c),
+              }))}
             />
           </Box>
           <Flex gap={3} direction={{ base: "column", sm: "row" }}>

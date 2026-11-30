@@ -2,6 +2,7 @@
 import { createContext, useContext, useEffect, useState, useTransition } from "react";
 import { Box, Flex, Heading, Text, HStack, Button, Input } from "@chakra-ui/react";
 import { Lock, Mail, KeyRound } from "lucide-react";
+import { useStore } from "@/store/StoreProvider";
 
 const AdminAuthCtx = createContext({
   isAdmin: false,
@@ -13,6 +14,7 @@ export function useAdminAuth() {
 }
 
 export function AdminGate({ children }) {
+  const { fetchAdminData, clearAdminData } = useStore();
   const [isAdmin, setIsAdmin] = useState(false);
   const [checking, setChecking] = useState(true);
   const [email, setEmail] = useState("");
@@ -28,6 +30,7 @@ export function AdminGate({ children }) {
         const json = await res.json();
         if (json.authenticated) {
           setIsAdmin(true);
+          fetchAdminData();
         }
       } catch (err) {
         console.warn("Admin session check failed:", err);
@@ -36,7 +39,7 @@ export function AdminGate({ children }) {
       }
     }
     checkAuth();
-  }, []);
+  }, [fetchAdminData]);
 
   const handleLogin = (e) => {
     e?.preventDefault();
@@ -56,6 +59,7 @@ export function AdminGate({ children }) {
         const data = await res.json();
         if (res.ok && data.success) {
           setIsAdmin(true);
+          fetchAdminData();
         } else {
           setError(data.message || "Invalid credentials.");
         }
@@ -70,6 +74,7 @@ export function AdminGate({ children }) {
       await fetch("/api/auth/admin", { method: "DELETE" });
     } catch (e) {}
     setIsAdmin(false);
+    clearAdminData();
   };
 
   // Checking session

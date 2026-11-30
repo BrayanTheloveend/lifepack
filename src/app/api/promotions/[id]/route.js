@@ -1,8 +1,17 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { verifyAdminSession } from "@/lib/auth-admin";
 
 export async function DELETE(request, { params }) {
   try {
+    const isAuthed = await verifyAdminSession();
+    if (!isAuthed) {
+      return NextResponse.json(
+        { success: false, message: "Unauthorized: Administrator privileges required to delete promotions." },
+        { status: 401 }
+      );
+    }
+
     const { id } = await params;
     if (!id) {
       return NextResponse.json({ success: false, message: "ID is required." }, { status: 400 });
@@ -26,6 +35,14 @@ export async function DELETE(request, { params }) {
 
 export async function PUT(request, { params }) {
   try {
+    const isAuthed = await verifyAdminSession();
+    if (!isAuthed) {
+      return NextResponse.json(
+        { success: false, message: "Unauthorized: Administrator privileges required to update promotions." },
+        { status: 401 }
+      );
+    }
+
     const { id } = await params;
     const body = await request.json();
 

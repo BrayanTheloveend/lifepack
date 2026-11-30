@@ -58,14 +58,14 @@ export function SiteFooter() {
                   </Text>
                   <Box
                     as="a"
-                    href="mailto:Lifepacks44@gmail.com"
+                    href="mailto:sales@lifepack.site"
                     fontSize="14px"
                     fontWeight="600"
                     color="fg"
                     _hover={{ color: "gold.500", textDecoration: "underline" }}
                     transition="color .2s"
                   >
-                    Lifepacks44@gmail.com
+                    sales@lifepack.site
                   </Box>
                 </Box>
               </Flex>
@@ -122,7 +122,7 @@ export function SiteFooter() {
                 <NextLink href="/compte">Member Dashboard</NextLink>
               </Box>
               <Box asChild color="fg.muted" _hover={{ color: "gold.500" }} transition="color .2s">
-                <a href="mailto:Lifepacks44@gmail.com">Wholesale & Special Orders</a>
+                <a href="mailto:sales@lifepack.site">Wholesale & Special Orders</a>
               </Box>
             </Stack>
           </Box>

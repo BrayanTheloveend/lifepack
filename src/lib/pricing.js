@@ -1,5 +1,6 @@
-export const FREE_SHIPPING_FROM = 49;
-export const SHIPPING_FEE = 5;
+export const REGULAR_SHIPPING_FEE = 25;
+export const OVERNIGHT_SHIPPING_FEE = 55;
+export const SHIPPING_FEE = REGULAR_SHIPPING_FEE;
 
 export function checkPromo(promo, subtotal, now = new Date()) {
   if (!promo) return { ok: false, reason: "This promo code does not exist." };
@@ -16,15 +17,30 @@ export function checkPromo(promo, subtotal, now = new Date()) {
   return { ok: true };
 }
 
-export function computeTotals(subtotal, promo) {
+export function computeShipping(method = "regular", subtotal = 0, promo = null) {
+  const isOvernight =
+    method === "overnight" ||
+    (typeof method === "string" && method.toLowerCase().includes("overnight"));
+
+  if (isOvernight) {
+    return OVERNIGHT_SHIPPING_FEE; // $55
+  }
+
+  if (promo?.type === "shipping") {
+    return 0; // Free shipping only when explicitly granted by a valid promo code
+  }
+
+  return REGULAR_SHIPPING_FEE; // $25 (Regular delivery is always $25)
+}
+
+export function computeTotals(subtotal, promo, shippingMethod = "regular") {
   let discount = 0;
-  let freeShipping = subtotal >= FREE_SHIPPING_FROM;
   if (promo) {
     if (promo.type === "percent") discount = Math.round((subtotal * promo.value) / 100);
     if (promo.type === "fixed") discount = Math.min(promo.value, subtotal);
-    if (promo.type === "shipping") freeShipping = true;
   }
-  const shipping = subtotal === 0 || freeShipping ? 0 : SHIPPING_FEE;
+
+  const shipping = subtotal === 0 ? 0 : computeShipping(shippingMethod, subtotal, promo);
   const total = Math.max(0, subtotal - discount) + shipping;
   return { subtotal, discount, shipping, total };
 }

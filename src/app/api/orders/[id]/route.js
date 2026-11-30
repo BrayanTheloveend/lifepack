@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { sendPaymentConfirmationEmail } from "@/lib/mail";
+import { verifyAdminSession } from "@/lib/auth-admin";
 
 export async function GET(request, { params }) {
   try {
@@ -38,6 +40,14 @@ export async function GET(request, { params }) {
 
 export async function PATCH(request, { params }) {
   try {
+    const isAuthed = await verifyAdminSession();
+    if (!isAuthed) {
+      return NextResponse.json(
+        { success: false, message: "Unauthorized: Administrator privileges required to modify order details." },
+        { status: 401 }
+      );
+    }
+
     const { id } = await params;
     const body = await request.json();
     const { status, paid } = body;
@@ -49,7 +59,23 @@ export async function PATCH(request, { params }) {
     const updated = await prisma.order.update({
       where: { id },
       data,
+      include: {
+        items: { include: { product: true } },
+        user: true,
+      },
     });
+
+    if (paid === true && updated.user?.email) {
+      try {
+        await sendPaymentConfirmationEmail({
+          order: updated,
+          user: updated.user,
+          items: updated.items,
+        });
+      } catch (mailErr) {
+        console.warn("Manual payment update email notice:", mailErr);
+      }
+    }
 
     return NextResponse.json({ success: true, data: updated });
   } catch (error) {

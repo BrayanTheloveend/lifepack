@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { products as fallbackProducts } from "@/data/products";
+import { verifyAdminSession } from "@/lib/auth-admin";
 
 export async function GET(request) {
   try {
@@ -67,6 +68,14 @@ export async function GET(request) {
 
 export async function POST(request) {
   try {
+    const isAuthed = await verifyAdminSession();
+    if (!isAuthed) {
+      return NextResponse.json(
+        { success: false, message: "Unauthorized: Administrator privileges required to create products." },
+        { status: 401 }
+      );
+    }
+
     const body = await request.json();
     const {
       id,

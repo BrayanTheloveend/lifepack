@@ -1,12 +1,26 @@
 import { NextResponse } from "next/server";
+import { cookies } from "next/headers";
 import { prisma } from "@/lib/prisma";
-import { computeTotals } from "@/lib/pricing";
+import { computeTotals, computeShipping } from "@/lib/pricing";
 import { sendOrderConfirmationEmail } from "@/lib/mail";
+import { ADMIN_COOKIE } from "@/app/api/auth/admin/route";
 
 export async function GET(request) {
   try {
     const { searchParams } = new URL(request.url);
     const userId = searchParams.get("userId");
+
+    // If requesting all orders without a specific userId, verify admin privileges
+    if (!userId) {
+      const cookieStore = await cookies();
+      const session = cookieStore.get(ADMIN_COOKIE)?.value;
+      if (session !== "1") {
+        return NextResponse.json(
+          { success: false, message: "Unauthorized. Administrator session required." },
+          { status: 401 }
+        );
+      }
+    }
 
     if (process.env.DATABASE_URL) {
       const where = userId ? { userId } : {};
@@ -44,8 +58,6 @@ export async function POST(request) {
     const isOvernight =
       shippingMethod === "overnight" ||
       (typeof shippingMethod === "string" && shippingMethod.toLowerCase().includes("overnight"));
-    const extraShipping = isOvernight ? 55 : 0;
-    const shippingLabel = isOvernight ? "Overnight Shipping (+$55)" : "Regular Delivery (USPS/UPS)";
 
     if (!lines || lines.length === 0) {
       return NextResponse.json(
@@ -103,8 +115,11 @@ export async function POST(request) {
       }
 
       const totals = computeTotals(subtotal, promo);
-      const finalShipping = totals.shipping + extraShipping;
+      const finalShipping = computeShipping(shippingMethod, subtotal, promo);
       const finalTotal = Math.max(0, totals.subtotal - totals.discount + finalShipping);
+      const shippingLabel = isOvernight
+        ? "Overnight Priority (Next Day Guaranteed · $55)"
+        : `Regular Delivery (USPS/UPS · 2-3 Days · ${finalShipping === 0 ? "Free" : `$${finalShipping}`})`;
 
       // 3. Generate incremental order number
       const lastOrder = await prisma.order.findFirst({
@@ -148,8 +163,8 @@ export async function POST(request) {
             shipping: finalShipping,
             total: finalTotal,
             promoCode: promo?.code || null,
-            payment: payment || "USDT",
-            paid: payment === "USDT",
+            payment: payment || "Web3 Direct",
+            paid: false,
             city,
             address,
             note: orderNote,
@@ -230,11 +245,14 @@ export async function POST(request) {
     }
 
     // Fallback simulation
+    const simShipping = computeShipping(shippingMethod, lines.reduce((acc, l) => acc + (l.price * l.qty), 0), null);
     const fallbackOrder = {
       id: `LP-${Math.floor(1000 + Math.random() * 9000)}`,
       orderNumber: `LP-${Math.floor(1000 + Math.random() * 9000)}`,
       date: new Date().toISOString(),
       ...body,
+      shipping: simShipping,
+      shippingMethod: isOvernight ? "Overnight Priority (Next Day Guaranteed · $55)" : "Regular Delivery (USPS/UPS · 2-3 Days)",
       status: "À préparer",
     };
     try {

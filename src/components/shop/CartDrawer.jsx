@@ -7,7 +7,6 @@ import { Btn } from "@/components/ui/Btn";
 import { Ic } from "@/components/ui/Ic";
 import { SideDrawer } from "@/components/ui/SideDrawer";
 import { QuantityStepper } from "./QuantityStepper";
-import { FREE_SHIPPING_FROM } from "@/lib/pricing";
 import { price } from "@/lib/format";
 import { useCart } from "@/store/CartProvider";
 import { TextField } from "@/components/ui/Fields";
@@ -95,7 +94,6 @@ export function PromoField() {
 
 export function CartDrawer() {
   const { open, setOpen, lines, totals, promo, setQty, remove, count } = useCart();
-  const missing = Math.max(0, FREE_SHIPPING_FROM - totals.subtotal);
 
   return (
     <SideDrawer

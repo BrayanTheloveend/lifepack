@@ -1,17 +1,19 @@
 "use client";
 import { useState } from "react";
 import NextLink from "next/link";
-import { Box, chakra, Flex, Grid, Heading, Image, Text } from "@chakra-ui/react";
+import { Box, chakra, Flex, Grid, Heading, Image, Text, Badge } from "@chakra-ui/react";
 import { PromoField } from "@/components/shop/CartDrawer";
 import { Btn } from "@/components/ui/Btn";
 import { TextField } from "@/components/ui/Fields";
 import { price } from "@/lib/format";
+import { computeShipping } from "@/lib/pricing";
 import { useCart } from "@/store/CartProvider";
 import { useStore } from "@/store/StoreProvider";
+import { DirectCryptoPayment } from "@/components/shop/DirectCryptoPayment";
 
-const payments = ["USDT", "BTC"];
-const USDT_ADDRESS = process.env.NEXT_PUBLIC_CRYPTO_USDT_ADDRESS || "TRON 20 TGXwLv8rV3N9BDdZcWB6rjcdgang3Qpfuv";
-const BTC_ADDRESS = process.env.NEXT_PUBLIC_CRYPTO_BTC_ADDRESS || "3M6erz1hNoPY881vY3voUVpUrKRn6mMSKm";
+const payments = ["Direct Crypto (USDT & BTC)"];
+const USDT_ADDRESS = process.env.NEXT_PUBLIC_CRYPTO_USDT_ADDRESS || "";
+const BTC_ADDRESS = process.env.NEXT_PUBLIC_CRYPTO_BTC_ADDRESS || "";
 
 export default function CheckoutPage() {
   const { lines, totals, promo, clear } = useCart();
@@ -24,17 +26,19 @@ export default function CheckoutPage() {
     address: currentUser?.address || "",
     note: "",
   });
-  const [payment, setPayment] = useState("USDT");
+  const [payment, setPayment] = useState("Crypto (USDT & BTC)");
   const [shippingMethod, setShippingMethod] = useState("regular"); // "regular" | "overnight"
   const [errors, setErrors] = useState({});
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [placed, setPlaced] = useState(null);
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
 
-  const extraShipping = shippingMethod === "overnight" ? 55 : 25;
-  const finalShipping = totals.shipping + extraShipping;
+  const regularCost = computeShipping("regular", totals.subtotal, promo);
+  const overnightCost = computeShipping("overnight", totals.subtotal, promo);
+  const finalShipping = computeShipping(shippingMethod, totals.subtotal, promo);
   const finalTotal = Math.max(0, totals.subtotal - totals.discount + finalShipping);
 
-  const submit = (e) => {
+  const submit = async (e) => {
     e.preventDefault();
     const err = {};
     if (!form.name.trim()) err.name = "Please enter recipient full name.";
@@ -47,11 +51,16 @@ export default function CheckoutPage() {
     setErrors(err);
     if (Object.keys(err).length) return;
 
-    const shippingLabel = shippingMethod === "overnight" ? "Overnight Shipping (+$55)" : "Regular Delivery (USPS/UPS)";
+    setIsSubmitting(true);
+    const shippingLabel =
+      shippingMethod === "overnight"
+        ? "Overnight Priority (Next Day Guaranteed · $55)"
+        : `Regular Delivery (USPS/UPS · 2-3 Days · ${price(finalShipping)})`;
     const fullNote = form.note.trim() ? `[Delivery: ${shippingLabel}] ${form.note.trim()}` : `[Delivery: ${shippingLabel}]`;
 
+    const generatedId = `LP-${Math.max(1000, ...orders.map((o) => { const n = Number(o.id.replace(/\D/g, "")); return isNaN(n) ? 0 : n; })) + 1}`;
     const order = {
-      id: `LP-${Math.max(1000, ...orders.map((o) => { const n = Number(o.id.replace(/\D/g, "")); return isNaN(n) ? 0 : n; })) + 1}`,
+      id: generatedId,
       date: new Date().toISOString(),
       userId: currentUser?.id || "guest",
       name: form.name,
@@ -72,39 +81,76 @@ export default function CheckoutPage() {
       note: fullNote,
     };
 
-    addOrder(order);
-    if (promo) usePromo(promo.code);
-    clear();
-    setPlaced(order);
+    try {
+      const res = await addOrder(order);
+      if (promo) usePromo(promo.code);
+      clear();
+      if (res?.data) {
+        setPlaced({ ...order, ...res.data, id: res.data.orderNumber || res.data.id || order.id });
+      } else {
+        setPlaced(order);
+      }
+    } catch (err) {
+      console.warn("Order placement fallback:", err);
+      setPlaced(order);
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   if (placed) {
     return (
-      <Box maxW="720px" mx="auto" px={{ base: 5, md: 12 }} py={{ base: 16, md: 28 }}>
-        <Text color="gold.500" mb={4} fontWeight="700">
-          Order #{placed.id}
-        </Text>
+      <Box maxW="760px" mx="auto" px={{ base: 5, md: 12 }} py={{ base: 14, md: 20 }}>
+        <Flex justify="space-between" align="center" wrap="wrap" gap={3} mb={3}>
+          <Text color="gold.500" fontWeight="700">
+            Order #{placed.id}
+          </Text>
+          {placed.paid ? (
+            <Badge colorScheme="green" px={3} py={1} borderRadius="full" fontSize="12px">
+              ✓ Verified On-Chain & Paid
+            </Badge>
+          ) : (
+            <Badge colorScheme="orange" px={3} py={1} borderRadius="full" fontSize="12px">
+              Awaiting On-Chain Payment
+            </Badge>
+          )}
+        </Flex>
+
         <Heading
           as="h1"
           fontFamily="heading"
           fontWeight="400"
-          fontSize={{ base: "44px", md: "68px" }}
-          lineHeight="1"
-          mb={6}
+          fontSize={{ base: "38px", md: "56px" }}
+          lineHeight="1.1"
+          mb={4}
         >
-          Thank you! Your order has been placed.
+          {placed.paid ? "Payment Verified! Order Confirmed." : "Thank you! Your order is reserved."}
         </Heading>
-        <Text color="fg.muted" fontSize="lg" lineHeight="1.7" mb={3}>
-          We are preparing your vacuum-sealed package. Order total:{" "}
-          <Text as="span" color="fg" fontWeight="600">
+
+        <Text color="fg.muted" fontSize="md" lineHeight="1.7" mb={2}>
+          Total Amount:{" "}
+          <Text as="span" color="fg" fontWeight="700" fontSize="lg">
             {price(placed.total)}
-          </Text>
-          , payable via {placed.payment}.
+          </Text>{" "}
+          ({placed.payment}).
         </Text>
-        <Text color="gold.500" fontSize="sm" mb={4}>
-          A confirmation email with your order summary and payment instructions has been sent to {placed.email}.
+
+        <Text color="gold.500" fontSize="sm" mb={6}>
+          A confirmation email with your order summary has been dispatched to {placed.email}.
         </Text>
-        <Flex gap={3} mt={10} wrap="wrap">
+
+        {/* Interactive Direct Peer-to-Peer Crypto Payment with QR Code */}
+        <Box mb={8}>
+          <DirectCryptoPayment
+            orderTotal={placed.total}
+            orderId={placed.id || placed.orderNumber}
+            onPaymentSuccess={() => {
+              setPlaced((prev) => ({ ...prev, paid: true }));
+            }}
+          />
+        </Box>
+
+        <Flex gap={3} mt={6} wrap="wrap">
           <Btn asChild>
             <NextLink href="/compte">Track My Orders</NextLink>
           </Btn>
@@ -200,7 +246,7 @@ export default function CheckoutPage() {
 
         <Box p={4} mb={5} borderWidth="1px" borderColor="gold.500/40" bg="rgba(200, 162, 74, 0.05)" borderRadius="sm">
           <Text fontSize="13.5px" color="gold.500" lineHeight="1.6" fontWeight="500">
-            Regular Delivery takes 2-3 days via USPS or UPS; you get a tracking number to monitor the movement of your package. We also offer overnight priority shipping for an additional $55.
+            Regular Delivery takes 2-3 days via USPS or UPS ($25); you get a tracking number to monitor the movement of your package. We also offer overnight priority shipping for $55.
           </Text>
         </Box>
 
@@ -235,12 +281,12 @@ export default function CheckoutPage() {
             <Box flex={1}>
               <Flex justify="space-between" align="center" wrap="wrap" gap={2}>
                 <Text fontWeight="600">Regular Delivery (USPS / UPS · 2-3 business days)</Text>
-                <Text fontWeight="600" color={totals.shipping === 0 ? "gold.500" : "fg"}>
-                  {totals.shipping + extraShipping === 0 ? "Free ($0)" : price(totals.shipping + extraShipping)}
+                <Text fontWeight="600" color="fg">
+                  {price(regularCost)}
                 </Text>
               </Flex>
               <Text fontSize="xs" color="fg.muted" mt={1}>
-                Standard smell-proof delivery in 2-3 days with live tracking number.
+                Standard smell-proof vacuum sealed delivery in 2-3 business days with live tracking number.
               </Text>
             </Box>
           </chakra.button>
@@ -274,13 +320,13 @@ export default function CheckoutPage() {
             </Box>
             <Box flex={1}>
               <Flex justify="space-between" align="center" wrap="wrap" gap={2}>
-                <Text fontWeight="600">Overnight Priority Shipping (Next Day)</Text>
+                <Text fontWeight="600">Overnight Priority Shipping (Next Day Guaranteed)</Text>
                 <Text fontWeight="600" color="gold.500">
-                  + {price(55)}
+                  {price(overnightCost)}
                 </Text>
               </Flex>
               <Text fontSize="xs" color="fg.muted" mt={1}>
-                Guaranteed next-day delivery via USPS Priority Mail Express / UPS Next Day Air.
+                Guaranteed next-day delivery (within 24 hours) via USPS Priority Mail Express / UPS Next Day Air.
               </Text>
             </Box>
           </chakra.button>
@@ -290,11 +336,13 @@ export default function CheckoutPage() {
           Payment Method
         </Heading>
         <Text color="fg.muted" mb={5}>
-          We exclusively accept secure cryptocurrency payments (USDT TRC-20 & BTC).
+          Direct, peer-to-peer cryptocurrency checkout (0% intermediary fees, instant verification via scannable QR code).
         </Text>
         <Flex direction="column" gap={3} role="radiogroup" aria-label="Payment method">
           {payments.map((m) => {
             const on = payment === m;
+            const isAll = m.includes("USDT & BTC");
+            const isTron = m.includes("TRC-20");
             return (
               <chakra.button
                 type="button"
@@ -303,7 +351,7 @@ export default function CheckoutPage() {
                 aria-checked={on}
                 onClick={() => setPayment(m)}
                 display="flex"
-                alignItems="center"
+                alignItems="flex-start"
                 gap={4}
                 p={5}
                 textAlign="left"
@@ -316,47 +364,52 @@ export default function CheckoutPage() {
                 <Box
                   w="18px"
                   h="18px"
+                  mt={1}
                   borderWidth="1px"
                   borderColor={on ? "gold.500" : "fg.subtle"}
                   display="grid"
                   placeItems="center"
+                  flexShrink={0}
                 >
                   {on && <Box w="8px" h="8px" bg="gold.500" />}
                 </Box>
                 <Box position="relative" w="full" pr={10}>
-                  <Text fontWeight="600">{m}</Text>
-                  <Text fontSize="13px" color="fg.muted" fontFamily="mono" wordBreak="break-all" mt={1}>
-                    {m === "USDT" ? USDT_ADDRESS : BTC_ADDRESS}
+                  <Flex align="center" gap={2} wrap="wrap">
+                    <Text fontWeight="600">{m}</Text>
+                  </Flex>
+                  <Text fontSize="13px" color="fg.muted" wordBreak="break-all" mt={1}>
+                    {isAll
+                      ? "Zero intermediary: scan the QR code with your wallet (Trust Wallet, Binance, Exodus, Cash App) to pay directly."
+                      : isTron
+                      ? (USDT_ADDRESS || "Dispensary direct USDT TRC-20 address configured in environment")
+                      : (BTC_ADDRESS || "Dispensary direct Bitcoin address configured in environment")}
                   </Text>
-                  {m === "USDT" ? (
+       
                     <Image
                       src="/assets/USDT_Logo.png"
                       alt="USDT"
                       w="28px"
                       position="absolute"
-                      top="50%"
+                      top="24px"
                       right="0%"
-                      transform="translateY(-50%)"
                     />
-                  ) : (
+             
                     <Image
                       src="/assets/Bitcoin.webp"
                       alt="BTC"
                       w="28px"
                       position="absolute"
-                      top="50%"
-                      right="0%"
-                      transform="translateY(-50%)"
+                      top="24px"
+                      right="3%"
                     />
-                  )}
                 </Box>
               </chakra.button>
             );
           })}
         </Flex>
 
-        <Btn type="submit" h="56px" w="full" mt={10}>
-          Confirm & Place Order · {price(finalTotal)}
+        <Btn type="submit" h="56px" w="full" mt={10} disabled={isSubmitting}>
+          {isSubmitting ? "Processing..." : `Confirm & Place Order · ${price(finalTotal)}`}
         </Btn>
       </chakra.form>
 
@@ -423,10 +476,10 @@ export default function CheckoutPage() {
             <Box>
               <Text color="fg.muted">Shipping</Text>
               <Text fontSize="xs" color="fg.subtle">
-                {shippingMethod === "overnight" ? "Overnight Priority (+$55)" : "Regular Delivery (USPS/UPS)"}
+                {shippingMethod === "overnight" ? "Overnight Priority (+$55)" : "Regular Delivery (+$25)"}
               </Text>
             </Box>
-            <Text>{finalShipping === 0 ? "Free" : price(finalShipping)}</Text>
+            <Text>{price(finalShipping)}</Text>
           </Flex>
           <Flex
             justify="space-between"

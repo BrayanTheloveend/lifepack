@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { promotions as fallbackPromos } from "@/data/promotions";
 import { checkPromo } from "@/lib/pricing";
+import { verifyAdminSession } from "@/lib/auth-admin";
 
 export async function GET(request) {
   try {
@@ -31,12 +32,13 @@ export async function GET(request) {
 
     if (process.env.DATABASE_URL) {
       const list = await prisma.promotion.findMany({
+        where: { active: true },
         orderBy: { createdAt: "desc" },
       });
       return NextResponse.json({ success: true, data: list });
     }
 
-    return NextResponse.json({ success: true, data: fallbackPromos });
+    return NextResponse.json({ success: true, data: fallbackPromos.filter((p) => p.active) });
   } catch (error) {
     console.error("GET /api/promotions error:", error);
     return NextResponse.json(
@@ -48,6 +50,14 @@ export async function GET(request) {
 
 export async function POST(request) {
   try {
+    const isAuthed = await verifyAdminSession();
+    if (!isAuthed) {
+      return NextResponse.json(
+        { success: false, message: "Unauthorized: Administrator privileges required to create promotions." },
+        { status: 401 }
+      );
+    }
+
     const body = await request.json();
     const { id, code, label, type, value, minSubtotal, limit, expiresAt, active } = body;
 

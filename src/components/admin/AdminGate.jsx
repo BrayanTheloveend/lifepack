@@ -1,7 +1,7 @@
 "use client";
 import { createContext, useContext, useEffect, useState, useTransition } from "react";
 import { Box, Flex, Heading, Text, HStack, Button, Input } from "@chakra-ui/react";
-import { ShieldAlert, Lock, Mail, KeyRound, Sparkles } from "lucide-react";
+import { Lock, Mail, KeyRound } from "lucide-react";
 
 const AdminAuthCtx = createContext({
   isAdmin: false,
@@ -20,7 +20,7 @@ export function AdminGate({ children }) {
   const [error, setError] = useState("");
   const [isPending, startTransition] = useTransition();
 
-  // Vérifier la session admin au chargement
+  // Check admin session on load
   useEffect(() => {
     async function checkAuth() {
       try {
@@ -30,7 +30,7 @@ export function AdminGate({ children }) {
           setIsAdmin(true);
         }
       } catch (err) {
-        console.warn("Échec vérification session admin:", err);
+        console.warn("Admin session check failed:", err);
       } finally {
         setChecking(false);
       }
@@ -41,7 +41,7 @@ export function AdminGate({ children }) {
   const handleLogin = (e) => {
     e?.preventDefault();
     if (!email.trim() || !password.trim()) {
-      setError("Veuillez renseigner votre e-mail et votre mot de passe administrateur.");
+      setError("Please provide your admin email and password.");
       return;
     }
     setError("");
@@ -57,10 +57,10 @@ export function AdminGate({ children }) {
         if (res.ok && data.success) {
           setIsAdmin(true);
         } else {
-          setError(data.message || "Identifiants invalides.");
+          setError(data.message || "Invalid credentials.");
         }
       } catch (err) {
-        setError("Erreur de connexion. Vérifiez votre réseau.");
+        setError("Network error. Please check your connection.");
       }
     });
   };
@@ -72,7 +72,7 @@ export function AdminGate({ children }) {
     setIsAdmin(false);
   };
 
-  // Pendant la vérification du cookie
+  // Checking session
   if (checking) {
     return (
       <Box
@@ -95,7 +95,6 @@ export function AdminGate({ children }) {
           }
         `}</style>
 
-        {/* Halo d'ambiance dorée d'arrière-plan */}
         <Box
           position="absolute"
           w="440px"
@@ -108,9 +107,7 @@ export function AdminGate({ children }) {
         />
 
         <Box textAlign="center" position="relative" zIndex={2} px={4}>
-          {/* Logo avec spinner de chargement doré en orbite */}
           <Box position="relative" w="108px" h="108px" mx="auto" mb={6}>
-            {/* Anneau de chargement animé ultra-fluide */}
             <Box
               position="absolute"
               inset={0}
@@ -121,8 +118,6 @@ export function AdminGate({ children }) {
               boxShadow="0 0 25px rgba(229, 163, 16, 0.35)"
               style={{ animation: "adminLoaderSpin 1.2s cubic-bezier(0.5, 0, 0.5, 1) infinite" }}
             />
-
-            {/* Anneau intérieur discret en rotation inversée */}
             <Box
               position="absolute"
               inset="5px"
@@ -130,8 +125,6 @@ export function AdminGate({ children }) {
               border="1.5px dashed rgba(229, 163, 16, 0.3)"
               style={{ animation: "adminLoaderSpin 7s linear infinite reverse" }}
             />
-
-            {/* Médaillon central contenant le Logo */}
             <Flex
               position="absolute"
               inset="11px"
@@ -146,7 +139,7 @@ export function AdminGate({ children }) {
               <Box
                 as="img"
                 src="/assets/logo.png"
-                alt="Logo Lifepack"
+                alt="Lifepack Logo"
                 w="52px"
                 h="52px"
                 objectFit="contain"
@@ -154,7 +147,6 @@ export function AdminGate({ children }) {
             </Flex>
           </Box>
 
-          {/* Titre & Statut */}
           <Heading
             as="h2"
             fontFamily="heading"
@@ -165,19 +157,13 @@ export function AdminGate({ children }) {
             color="fg"
             mb={2.5}
           >
-            H E R B A R I A
+            L I F E P A C K
           </Heading>
 
           <Flex align="center" justify="center" gap={2}>
-            <Box
-              w="6px"
-              h="6px"
-              borderRadius="full"
-              bg="gold.400"
-              boxShadow="0 0 8px #E5A310"
-            />
+            <Box w="6px" h="6px" borderRadius="full" bg="gold.400" boxShadow="0 0 8px #E5A310" />
             <Text fontSize="13px" color="fg.muted" letterSpacing="0.06em">
-              Vérification des accès administrateur...
+              Authenticating administrator...
             </Text>
           </Flex>
         </Box>
@@ -185,7 +171,7 @@ export function AdminGate({ children }) {
     );
   }
 
-  // Si non authentifié en tant qu'admin : afficher le portail de connexion exclusif Admin
+  // Admin login screen
   if (!isAdmin) {
     return (
       <Box
@@ -199,7 +185,6 @@ export function AdminGate({ children }) {
         px={5}
         py={12}
       >
-        {/* Lumières d'ambiance dorées & émeraude */}
         <Box
           position="absolute"
           top="-20%"
@@ -225,7 +210,6 @@ export function AdminGate({ children }) {
         />
 
         <Box maxW="460px" w="full" position="relative" zIndex={2}>
-          {/* Header */}
           <Box textAlign="center" mb={8}>
             <Flex
               w="60px"
@@ -245,7 +229,7 @@ export function AdminGate({ children }) {
             <HStack justify="center" gap={2} mb={2}>
               <Box w="6px" h="6px" borderRadius="full" bg="gold.500" boxShadow="0 0 8px #E5A310" />
               <Text fontSize="xs" textTransform="uppercase" letterSpacing="0.14em" color="gold.400" fontWeight="600">
-                Direction Générale
+                Dispensary Management
               </Text>
             </HStack>
             <Heading
@@ -256,14 +240,13 @@ export function AdminGate({ children }) {
               color="fg"
               lineHeight="1.15"
             >
-              Accès Administration
+              Admin Access
             </Heading>
             <Text color="fg.muted" mt={2} fontSize="sm">
-              Seuls les administrateurs habilités peuvent accéder au pilotage de la boutique.
+              Authorized personnel only. Please sign in to manage the dispensary.
             </Text>
           </Box>
 
-          {/* Formulaire Admin */}
           <Box
             borderWidth="1px"
             borderColor="rgba(229, 163, 16, 0.28)"
@@ -276,7 +259,7 @@ export function AdminGate({ children }) {
             <form onSubmit={handleLogin}>
               <Box mb={4}>
                 <Text fontSize="13px" fontWeight="600" color="fg" mb={1.5}>
-                  E-mail administrateur
+                  Admin Email
                 </Text>
                 <Box position="relative">
                   <Box
@@ -297,7 +280,7 @@ export function AdminGate({ children }) {
                       setEmail(e.target.value);
                       setError("");
                     }}
-                    placeholder="admin@Lifepack.com"
+                    placeholder="admin@lifepack.com"
                     h="46px"
                     pl={10}
                     bg="bg.panel"
@@ -314,7 +297,7 @@ export function AdminGate({ children }) {
 
               <Box mb={5}>
                 <Text fontSize="13px" fontWeight="600" color="fg" mb={1.5}>
-                  Mot de passe / Clé secrète
+                  Password / Security Key
                 </Text>
                 <Box position="relative">
                   <Box
@@ -373,33 +356,9 @@ export function AdminGate({ children }) {
                 }}
                 loading={isPending}
               >
-                Déverrouiller le Dashboard
+                Unlock Dashboard
               </Button>
             </form>
-
-            {/* <Box mt={6} pt={5} borderTopWidth="1px" borderColor="border.subtle" textAlign="center">
-              <Text fontSize="12px" color="fg.subtle">
-                Identifiants administrateur :
-              </Text>
-              <Text fontSize="12px" color="gold.400" fontFamily="num" mt={0.5}>
-                admin@Lifepack.com &nbsp;•&nbsp; admin2026
-              </Text>
-              <Button
-                variant="plain"
-                size="xs"
-                fontSize="11px"
-                color="fg.muted"
-                _hover={{ color: "gold.300" }}
-                mt={2}
-                onClick={() => {
-                  setEmail("admin@Lifepack.com");
-                  setPassword("admin2026");
-                  setError("");
-                }}
-              >
-                Remplir automatiquement
-              </Button>
-            </Box> */}
           </Box>
         </Box>
       </Box>

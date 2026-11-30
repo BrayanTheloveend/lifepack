@@ -1,7 +1,7 @@
 "use client";
 import { useState, useRef } from "react";
-import { Box, Flex, Grid, Text, HStack, Button, Progress } from "@chakra-ui/react";
-import { Pencil, Trash2, Plus, Upload, Video, Image as ImageIcon, Star, Check } from "lucide-react";
+import { Box, Flex, Grid, Text, HStack, Button } from "@chakra-ui/react";
+import { Pencil, Trash2, Plus, Upload, Star } from "lucide-react";
 import { PageHeader } from "@/components/admin/PageHeader";
 import { Btn } from "@/components/ui/Btn";
 import { DataTable } from "@/components/ui/DataTable";
@@ -12,16 +12,16 @@ import { ShimmerTable } from "@/components/ui/Shimmer";
 import { ReassuringError } from "@/components/ui/ReassuringError";
 import { price } from "@/lib/format";
 import { useStore } from "@/store/StoreProvider";
-import { uploadMediaToSupabase, isSupabaseConfigured } from "@/lib/supabase";
+import { uploadMediaToSupabase } from "@/lib/supabase";
 
-const categories = ["Infusions", "Poudres", "Racines", "Feuilles"];
+const categories = ["Flowers", "Concentrates", "Pre-Rolls", "Vapes", "Edibles"];
 const kinds = [
-  { value: "pinnate", label: "Feuilles composées" },
-  { value: "lance", label: "Grandes feuilles" },
-  { value: "flower", label: "Fleur" },
-  { value: "blades", label: "Longues lames" },
-  { value: "round", label: "Feuilles rondes" },
+  { value: "indica", label: "Indica" },
+  { value: "sativa", label: "Sativa" },
+  { value: "hybrid", label: "Hybrid" },
+  { value: "pinnate", label: "Classic Bud" },
 ];
+
 const slugify = (s) =>
   s
     .toLowerCase()
@@ -34,20 +34,20 @@ const blank = () => ({
   id: `p${Date.now()}`,
   slug: "",
   name: "",
-  latin: "",
-  category: "Infusions",
-  kind: "pinnate",
+  latin: "Cannabis Sativa / Indica",
+  category: "Flowers",
+  kind: "indica",
   seed: Math.floor(Math.random() * 90) + 1,
   price: 0,
-  weight: "100 g",
-  stock: 0,
-  status: "Brouillon",
-  origin: "",
+  weight: "3.5 g",
+  stock: 25,
+  status: "Actif",
+  origin: "California, USA",
   tagline: "",
   description: "",
-  uses: [],
+  uses: ["Adult Use (21+)", "Relaxation"],
   preparation: "",
-  precautions: "Ne remplace pas un avis médical.",
+  precautions: "For adult use only (21+). Keep out of reach of children and pets. Do not operate machinery.",
   image: "",
   media: [],
 });
@@ -58,8 +58,9 @@ export default function ProductsPage() {
   const [isNew, setIsNew] = useState(false);
   const [errors, setErrors] = useState({});
   const [deletingProduct, setDeletingProduct] = useState(null);
+  const [saving, setSaving] = useState(false);
 
-  // États pour l'upload Firebase
+  // Supabase Storage upload states
   const [uploading, setUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
   const [uploadError, setUploadError] = useState("");
@@ -68,13 +69,19 @@ export default function ProductsPage() {
   const edit = (p, fresh = false) => {
     setDraft({
       ...p,
-      media: p.media && Array.isArray(p.media) ? [...p.media] : p.image ? [{ type: "image", url: p.image, label: p.name }] : [],
+      media:
+        p.media && Array.isArray(p.media)
+          ? [...p.media]
+          : p.image
+          ? [{ type: "image", url: p.image, label: p.name }]
+          : [],
     });
     setIsNew(fresh);
     setErrors({});
     setUploadError("");
     setUploadProgress(0);
   };
+
   const close = () => setDraft(null);
   const set = (k, v) => setDraft((d) => (d ? { ...d, [k]: v } : d));
 
@@ -101,7 +108,6 @@ export default function ProductsPage() {
         setDraft((d) => {
           if (!d) return d;
           const currentMedia = d.media || [];
-          // Si aucune image principale n'est définie et qu'on upload une image, on la choisit
           const newMainImage = !d.image && result.type === "image" ? result.url : d.image || result.url;
           return {
             ...d,
@@ -111,8 +117,8 @@ export default function ProductsPage() {
         });
       }
     } catch (err) {
-      console.error("Erreur upload Supabase:", err);
-      setUploadError("Échec du téléversement vers Supabase Storage : " + (err.message || "Erreur réseau"));
+      console.error("Supabase upload error:", err);
+      setUploadError("Upload to Supabase Storage failed: " + (err.message || "Network error"));
     } finally {
       setUploading(false);
       if (fileInputRef.current) fileInputRef.current.value = "";
@@ -136,27 +142,35 @@ export default function ProductsPage() {
     setDraft((d) => (d ? { ...d, image: url } : d));
   };
 
-  const save = () => {
+  const save = async () => {
     if (!draft) return;
     const err = {};
-    if (!draft.name.trim()) err.name = "Donnez un nom au produit.";
-    if (!(draft.price > 0)) err.price = "Indiquez un prix supérieur à 0.";
-    if (draft.stock < 0) err.stock = "Le stock ne peut pas être négatif.";
+    if (!draft.name.trim()) err.name = "Product name is required.";
+    if (!(draft.price > 0)) err.price = "Enter a price greater than 0.";
+    if (draft.stock < 0) err.stock = "Stock cannot be negative.";
     setErrors(err);
     if (Object.keys(err).length) return;
 
-    upsertProduct({
-      ...draft,
-      slug: draft.slug || slugify(draft.name),
-      uses: draft.uses && draft.uses.length ? draft.uses : ["Usage alimentaire"],
-      media: draft.media || [],
-    });
-    close();
+    setSaving(true);
+    try {
+      await upsertProduct({
+        ...draft,
+        isNew,
+        slug: draft.slug || slugify(draft.name),
+        uses: draft.uses && draft.uses.length ? draft.uses : ["Adult Use (21+)", "Relaxation"],
+        media: draft.media || [],
+      });
+      close();
+    } catch (e) {
+      console.error("Save error:", e);
+    } finally {
+      setSaving(false);
+    }
   };
 
-  const confirmDelete = () => {
+  const confirmDelete = async () => {
     if (deletingProduct) {
-      deleteProduct(deletingProduct.id);
+      await deleteProduct(deletingProduct.id || deletingProduct.slug);
       setDeletingProduct(null);
     }
   };
@@ -164,7 +178,7 @@ export default function ProductsPage() {
   if (loading && !products.length) {
     return (
       <>
-        <PageHeader title="Produits" description="Chargement sécurisé des plantes médicinales..." />
+        <PageHeader title="Products" description="Loading catalog..." />
         <ShimmerTable rows={6} cols={6} />
       </>
     );
@@ -173,7 +187,7 @@ export default function ProductsPage() {
   if (error && !products.length) {
     return (
       <>
-        <PageHeader title="Produits" description="Créez et gérez les plantes proposées dans la boutique." />
+        <PageHeader title="Products" description="Manage dispensary products, prices, and inventory." />
         <ReassuringError message={error} onRetry={refetch} />
       </>
     );
@@ -182,12 +196,12 @@ export default function ProductsPage() {
   return (
     <>
       <PageHeader
-        title="Produits"
-        description="Créez et gérez les plantes proposées dans la boutique."
+        title="Products"
+        description="Create and manage premium cannabis products in your dispensary."
         actions={
           <Btn onClick={() => edit(blank(), true)}>
             <Plus size={16} style={{ marginRight: 6 }} />
-            Ajouter un produit
+            Add Product
           </Btn>
         }
       />
@@ -199,7 +213,7 @@ export default function ProductsPage() {
         columns={[
           {
             key: "name",
-            header: "Produit",
+            header: "Product",
             render: (p) => (
               <Flex align="center" gap={3}>
                 <Box
@@ -222,28 +236,28 @@ export default function ProductsPage() {
                 <Box>
                   <Text fontWeight="600">{p.name}</Text>
                   <Text fontSize="13px" color="fg.subtle">
-                    {p.latin}
+                    {p.latin || p.tagline}
                   </Text>
                 </Box>
               </Flex>
             ),
           },
-          { key: "cat", header: "Catégorie", render: (p) => p.category, hideBelow: "md" },
+          { key: "cat", header: "Category", render: (p) => p.category, hideBelow: "md" },
           {
             key: "stock",
             header: "Stock",
             render: (p) =>
               p.stock === 0 ? (
-                <Tag tone="danger">Épuisé</Tag>
+                <Tag tone="danger">Out of stock</Tag>
               ) : p.stock <= 10 ? (
-                <Tag tone="gold">{p.stock} restants</Tag>
+                <Tag tone="gold">{p.stock} left</Tag>
               ) : (
                 `${p.stock}`
               ),
             hideBelow: "md",
           },
-          { key: "status", header: "Statut", render: (p) => <StatusTag status={p.status} /> },
-          { key: "price", header: "Prix", align: "right", render: (p) => price(p.price) },
+          { key: "status", header: "Status", render: (p) => <StatusTag status={p.status} /> },
+          { key: "price", header: "Price", align: "right", render: (p) => price(p.price) },
           {
             key: "actions",
             header: "Actions",
@@ -256,10 +270,10 @@ export default function ProductsPage() {
                   px={2.5}
                   fontSize="12px"
                   onClick={() => edit(p)}
-                  title="Modifier ce produit"
+                  title="Edit this product"
                 >
                   <Pencil size={13} style={{ marginRight: 4 }} />
-                  Modifier
+                  Edit
                 </Btn>
                 <Btn
                   look="danger"
@@ -267,7 +281,7 @@ export default function ProductsPage() {
                   px={2.5}
                   fontSize="12px"
                   onClick={() => setDeletingProduct(p)}
-                  title="Supprimer ce produit"
+                  title="Delete this product"
                 >
                   <Trash2 size={13} />
                 </Btn>
@@ -277,13 +291,13 @@ export default function ProductsPage() {
         ]}
       />
 
-      {/* MODAL CLASSIQUE D'ÉDITION / CRÉATION PRODUIT */}
+      {/* PRODUCT EDIT / CREATE MODAL */}
       <Modal
         open={!!draft}
         onClose={close}
         maxW="680px"
-        title={isNew ? "Nouveau produit" : draft?.name || "Modifier le produit"}
-        subtitle={isNew ? "Il sera enregistré en brouillon tant que vous ne le publiez pas." : undefined}
+        title={isNew ? "New Product" : draft?.name || "Edit Product"}
+        subtitle={isNew ? "Draft products will not be visible in the dispensary until set to Active." : undefined}
         footer={
           draft && (
             <Flex w="full" justify="space-between" gap={3}>
@@ -296,16 +310,18 @@ export default function ProductsPage() {
                     setDeletingProduct(target);
                   }}
                 >
-                  Supprimer
+                  Delete
                 </Btn>
               ) : (
                 <span />
               )}
               <Flex gap={2}>
                 <Btn look="outline" onClick={close}>
-                  Annuler
+                  Cancel
                 </Btn>
-                <Btn onClick={save}>Enregistrer</Btn>
+                <Btn onClick={save} disabled={saving}>
+                  {saving ? "Saving..." : "Save Product"}
+                </Btn>
               </Flex>
             </Flex>
           )
@@ -313,29 +329,25 @@ export default function ProductsPage() {
       >
         {draft && (
           <Flex direction="column" gap={6}>
-            {/* SECTION UPLOAD MÉDIAS (FIREBASE STORAGE) */}
+            {/* MEDIA UPLOAD (SUPABASE STORAGE) */}
             <Box
               p={4}
               borderRadius="xl"
               borderWidth="1px"
               borderColor="rgba(229, 163, 16, 0.3)"
-              bg="rgba(12, 16, 12, 0.7)"
+              bg="gray.800"
             >
               <Flex justify="space-between" align="center" mb={3} wrap="wrap" gap={2}>
                 <Box>
-                  <Text fontSize="13px" fontWeight="600" color="fg" textTransform="uppercase" letterSpacing="0.06em">
-                    Visuels & Vidéos (Supabase Storage)
+                  <Text fontSize="13px" fontWeight="600" color="white" textTransform="uppercase" letterSpacing="0.06em">
+                    Visuals & Media
                   </Text>
-                  <Text fontSize="12px" color="fg.muted">
-                    Téléversez vos photos et vidéos de récoltes directement sur votre serveur Supabase.
+                  <Text fontSize="12px" color="white">
+                    Upload product photos and videos directly to Supabase Storage.
                   </Text>
                 </Box>
-                <Tag tone={isSupabaseConfigured() ? "gold" : "muted"}>
-                  {isSupabaseConfigured() ? "Supabase Storage actif" : "Prévisualisation locale"}
-                </Tag>
               </Flex>
 
-              {/* Bouton de sélection de fichier */}
               <input
                 ref={fileInputRef}
                 type="file"
@@ -358,7 +370,7 @@ export default function ProductsPage() {
                 disabled={uploading}
               >
                 <Upload size={16} style={{ marginRight: 8 }} />
-                {uploading ? `Téléversement en cours (${uploadProgress} %)...` : "Téléverser des photos / vidéos"}
+                {uploading ? `Uploading (${uploadProgress}%)...` : "Upload Photos / Videos"}
               </Button>
 
               {uploading && (
@@ -380,11 +392,11 @@ export default function ProductsPage() {
                 </Text>
               )}
 
-              {/* Galerie des médias uploadés */}
+              {/* Uploaded media gallery */}
               {draft.media && draft.media.length > 0 && (
                 <Box mt={4}>
                   <Text fontSize="12px" color="fg.muted" mb={2}>
-                    Médias enregistrés ({draft.media.length}) :
+                    Attached Media ({draft.media.length}):
                   </Text>
                   <Grid templateColumns="repeat(auto-fill, minmax(130px, 1fr))" gap={3}>
                     {draft.media.map((m, idx) => {
@@ -403,7 +415,7 @@ export default function ProductsPage() {
                             {m.type === "video" ? (
                               <Box as="video" src={m.url} w="full" h="full" objectFit="cover" muted />
                             ) : (
-                              <Box as="img" src={m.url} alt={m.label || "Média"} w="full" h="full" objectFit="cover" />
+                              <Box as="img" src={m.url} alt={m.label || "Media"} w="full" h="full" objectFit="cover" />
                             )}
                             <Box
                               position="absolute"
@@ -417,7 +429,7 @@ export default function ProductsPage() {
                               fontWeight="600"
                               color={m.type === "video" ? "#F7CE55" : "#ffffff"}
                             >
-                              {m.type === "video" ? "Vidéo" : "Image"}
+                              {m.type === "video" ? "Video" : "Image"}
                             </Box>
                             {isMain && (
                               <Box
@@ -432,7 +444,7 @@ export default function ProductsPage() {
                                 fontSize="9px"
                                 fontWeight="700"
                               >
-                                Principale
+                                Main
                               </Box>
                             )}
                           </Box>
@@ -447,10 +459,10 @@ export default function ProductsPage() {
                                 px={1}
                                 h="22px"
                                 onClick={() => setAsMainImage(m.url)}
-                                title="Définir comme photo principale"
+                                title="Set as primary image"
                               >
                                 <Star size={11} style={{ marginRight: 3 }} />
-                                Choisir
+                                Set Main
                               </Button>
                             ) : (
                               <span />
@@ -462,7 +474,7 @@ export default function ProductsPage() {
                               px={1}
                               h="22px"
                               onClick={() => removeMedia(idx)}
-                              title="Retirer ce média"
+                              title="Remove media"
                             >
                               <Trash2 size={12} />
                             </Button>
@@ -475,23 +487,34 @@ export default function ProductsPage() {
               )}
             </Box>
 
-            {/* INFORMATIONS PRINCIPALES */}
-            <TextField label="Nom du produit" value={draft.name} onChange={(e) => set("name", e.target.value)} error={errors.name} />
-            <TextField label="Nom scientifique" value={draft.latin} onChange={(e) => set("latin", e.target.value)} />
+            {/* PRODUCT CORE INFO */}
+            <TextField
+              label="Product Name"
+              value={draft.name}
+              onChange={(e) => set("name", e.target.value)}
+              error={errors.name}
+              placeholder="e.g. Gelato #41, Wedding Cake"
+            />
+            <TextField
+              label="Strain / Genetics (or Scientific / Sub-label)"
+              value={draft.latin}
+              onChange={(e) => set("latin", e.target.value)}
+              placeholder="e.g. Sunset Sherbet x Thin Mint GSC"
+            />
 
             <Grid templateColumns="1fr 1fr" gap={4}>
               <SelectField
-                label="Catégorie"
+                label="Category"
                 value={draft.category}
                 onChange={(v) => set("category", v)}
                 options={categories.map((c) => ({ value: c, label: c }))}
               />
-              <SelectField label="Illustration de base" value={draft.kind} onChange={(v) => set("kind", v)} options={kinds} />
+              <SelectField label="Strain Type" value={draft.kind} onChange={(v) => set("kind", v)} options={kinds} />
             </Grid>
 
             <Grid templateColumns="1fr 1fr" gap={4}>
               <TextField
-                label="Prix ($)"
+                label="Price ($)"
                 type="number"
                 min={0}
                 value={draft.price || ""}
@@ -499,70 +522,94 @@ export default function ProductsPage() {
                 error={errors.price}
               />
               <TextField
-                label="Ancien prix (facultatif)"
+                label="Original Price ($ - optional)"
                 type="number"
                 min={0}
                 value={draft.comparePrice ?? ""}
                 onChange={(e) => set("comparePrice", e.target.value ? Number(e.target.value) : undefined)}
               />
               <TextField
-                label="Stock disponible"
+                label="Available Stock"
                 type="number"
                 min={0}
                 value={draft.stock}
                 onChange={(e) => set("stock", Number(e.target.value))}
                 error={errors.stock}
               />
-              <TextField label="Conditionnement (ex: 100 g)" value={draft.weight} onChange={(e) => set("weight", e.target.value)} />
+              <TextField
+                label="Unit / Weight (e.g. 3.5 g, 1 g, 100 mg)"
+                value={draft.weight}
+                onChange={(e) => set("weight", e.target.value)}
+              />
             </Grid>
 
             <Grid templateColumns="1fr 1fr" gap={4}>
               <SelectField
-                label="Statut"
+                label="Status"
                 value={draft.status}
                 onChange={(v) => set("status", v)}
                 options={[
-                  { value: "Actif", label: "Actif, visible en boutique" },
-                  { value: "Brouillon", label: "Brouillon, masqué" },
+                  { value: "Actif", label: "Active (Visible in store)" },
+                  { value: "Brouillon", label: "Draft (Hidden)" },
                 ]}
               />
               <TextField
-                label="Pastille (facultatif)"
+                label="Badge (optional)"
                 value={draft.badge ?? ""}
-                placeholder="Nouveau, Récolte 2026..."
+                placeholder="Top Shelf, Staff Pick, New Drop..."
                 onChange={(e) => set("badge", e.target.value || undefined)}
               />
             </Grid>
 
             <TextField
-              label="URL Image Principale (ou téléversez ci-dessus)"
+              label="Primary Image URL (or upload above)"
               value={draft.image || ""}
               placeholder="https://..."
               onChange={(e) => set("image", e.target.value)}
             />
 
-            <TextField label="Origine (terroir)" value={draft.origin} onChange={(e) => set("origin", e.target.value)} />
-            <TextField label="Phrase d'accroche" value={draft.tagline} onChange={(e) => set("tagline", e.target.value)} />
-            <AreaField label="Description détaillée" value={draft.description} onChange={(e) => set("description", e.target.value)} />
-            <AreaField label="Conseils de préparation / infusion" value={draft.preparation} onChange={(e) => set("preparation", e.target.value)} />
+            <TextField
+              label="Origin / Cultivation Region"
+              value={draft.origin}
+              onChange={(e) => set("origin", e.target.value)}
+              placeholder="e.g. Humboldt County, California"
+            />
+            <TextField
+              label="Tagline / Short Hook"
+              value={draft.tagline}
+              onChange={(e) => set("tagline", e.target.value)}
+              placeholder="e.g. Creamy berry terpenes with a powerful euphoric body buzz"
+            />
             <AreaField
-              label="Précautions d'emploi"
+              label="Detailed Description"
+              value={draft.description}
+              onChange={(e) => set("description", e.target.value)}
+              placeholder="Aroma profile, cannabinoid percentage, effects, and cure details..."
+            />
+            <AreaField
+              label="Effects & Terpene Profile"
+              value={draft.preparation}
+              onChange={(e) => set("preparation", e.target.value)}
+              placeholder="Limonene, Caryophyllene, Myrcene | Euphoric, Relaxed, Creative"
+            />
+            <AreaField
+              label="Legal Warning & Precautions"
               value={draft.precautions}
               onChange={(e) => set("precautions", e.target.value)}
-              hint="Mention légale affichée sur la fiche de la plante."
+              hint="Mandatory compliance warning displayed on the product page."
             />
           </Flex>
         )}
       </Modal>
 
-      {/* DIALOG DE CONFIRMATION DE SUPPRESSION */}
+      {/* CONFIRM DELETE MODAL */}
       <ConfirmModal
         open={!!deletingProduct}
         onClose={() => setDeletingProduct(null)}
         onConfirm={confirmDelete}
-        title="Supprimer la plante médicinale"
-        message={`Êtes-vous certain de vouloir supprimer définitivement "${deletingProduct?.name}" de la boutique ?`}
-        confirmLabel="Confirmer la suppression"
+        title="Delete Product"
+        message={`Are you sure you want to permanently delete "${deletingProduct?.name}" from your dispensary?`}
+        confirmLabel="Confirm Delete"
       />
     </>
   );

@@ -28,9 +28,9 @@ export async function GET(request) {
 
     return NextResponse.json({ success: true, data: [] });
   } catch (error) {
-    console.error("Erreur GET /api/orders :", error);
+    console.error("GET /api/orders error:", error);
     return NextResponse.json(
-      { success: false, message: "Impossible de récupérer les commandes", error: error.message },
+      { success: false, message: "Unable to retrieve orders", error: error.message },
       { status: 500 }
     );
   }
@@ -41,26 +41,28 @@ export async function POST(request) {
     const body = await request.json();
     const { userId, email, name, phone, lines, promoCode, city, address, note, payment, shippingMethod } = body;
 
-    const isOvernight = shippingMethod === "overnight" || (typeof shippingMethod === "string" && shippingMethod.toLowerCase().includes("overnight"));
+    const isOvernight =
+      shippingMethod === "overnight" ||
+      (typeof shippingMethod === "string" && shippingMethod.toLowerCase().includes("overnight"));
     const extraShipping = isOvernight ? 55 : 0;
     const shippingLabel = isOvernight ? "Overnight Shipping (+$55)" : "Regular Delivery (USPS/UPS)";
 
     if (!lines || lines.length === 0) {
       return NextResponse.json(
-        { success: false, message: "Le panier est vide." },
+        { success: false, message: "Your cart is empty." },
         { status: 400 }
       );
     }
 
     if (!city || !address) {
       return NextResponse.json(
-        { success: false, message: "La ville et l'adresse de livraison sont requises." },
+        { success: false, message: "City and delivery street address are required." },
         { status: 400 }
       );
     }
 
     if (process.env.DATABASE_URL) {
-      // 1. Calcul du sous-total basé sur les prix en base
+      // 1. Calculate subtotal based on database prices
       const productIds = lines.map((l) => l.productId);
       const dbProducts = await prisma.product.findMany({
         where: { id: { in: productIds } },
@@ -74,13 +76,13 @@ export async function POST(request) {
         const prod = productMap.get(line.productId);
         if (!prod) {
           return NextResponse.json(
-            { success: false, message: `Plante introuvable pour l'article ${line.productId}` },
+            { success: false, message: `Product not found for item ${line.productId}` },
             { status: 400 }
           );
         }
         if (prod.stock < line.qty) {
           return NextResponse.json(
-            { success: false, message: `Stock insuffisant pour ${prod.name} (${prod.stock} restant(s))` },
+            { success: false, message: `Insufficient inventory for ${prod.name} (${prod.stock} remaining)` },
             { status: 400 }
           );
         }
@@ -92,7 +94,7 @@ export async function POST(request) {
         });
       }
 
-      // 2. Vérification promotion
+      // 2. Verify promotion code
       let promo = null;
       if (promoCode) {
         promo = await prisma.promotion.findUnique({
@@ -104,22 +106,22 @@ export async function POST(request) {
       const finalShipping = totals.shipping + extraShipping;
       const finalTotal = Math.max(0, totals.subtotal - totals.discount + finalShipping);
 
-      // 3. Génération du numéro de commande incrémental (ex: HB-1048)
+      // 3. Generate incremental order number
       const lastOrder = await prisma.order.findFirst({
         orderBy: { createdAt: "desc" },
         select: { orderNumber: true },
       });
 
       let nextNum = 1001;
-      if (lastOrder && lastOrder.orderNumber.startsWith("HB-")) {
+      if (lastOrder && (lastOrder.orderNumber.startsWith("LP-") || lastOrder.orderNumber.startsWith("HB-"))) {
         const parsed = parseInt(lastOrder.orderNumber.slice(3), 10);
         if (!isNaN(parsed)) nextNum = parsed + 1;
       }
-      const orderNumber = `HB-${nextNum}`;
+      const orderNumber = `LP-${nextNum}`;
 
-      // 4. Transaction Prisma : Création commande + Décrémentation stocks + Utilisation promo
+      // 4. Prisma transaction
       const order = await prisma.$transaction(async (tx) => {
-        // Décrémenter les stocks
+        // Decrement stock
         for (const line of lines) {
           await tx.product.update({
             where: { id: line.productId },
@@ -127,7 +129,7 @@ export async function POST(request) {
           });
         }
 
-        // Incrémenter promo si utilisée
+        // Increment promo uses
         if (promo) {
           await tx.promotion.update({
             where: { id: promo.id },
@@ -135,8 +137,7 @@ export async function POST(request) {
           });
         }
 
-        // Créer la commande et ses lignes
-        const orderNote = note || `[Livraison : ${shippingLabel}]`;
+        const orderNote = note || `[Delivery: ${shippingLabel}]`;
         return tx.order.create({
           data: {
             orderNumber,
@@ -147,8 +148,8 @@ export async function POST(request) {
             shipping: finalShipping,
             total: finalTotal,
             promoCode: promo?.code || null,
-            payment: payment || "Carte bancaire",
-            paid: payment === "Carte bancaire",
+            payment: payment || "USDT",
+            paid: payment === "USDT",
             city,
             address,
             note: orderNote,
@@ -164,7 +165,7 @@ export async function POST(request) {
         });
       });
 
-      // 5. Envoi du mail de confirmation avec Nodemailer et création éventuelle du compte avec mot de passe
+      // 5. Send order confirmation email
       let clientUser = null;
       let generatedPassword = null;
       const targetEmail = (email || body.email || "").trim().toLowerCase();
@@ -175,11 +176,10 @@ export async function POST(request) {
         });
 
         if (!clientUser) {
-          // Création automatique du compte client et génération du mot de passe
-          generatedPassword = "HERBA-" + Math.floor(1000 + Math.random() * 9000);
+          generatedPassword = "LIFE-" + Math.floor(1000 + Math.random() * 9000);
           clientUser = await prisma.user.create({
             data: {
-              name: name || "Client Lifepack",
+              name: name || "Lifepack Member",
               email: targetEmail,
               phone: phone || null,
               city: city || null,
@@ -188,14 +188,12 @@ export async function POST(request) {
               role: "CLIENT",
             },
           });
-          // Lier la commande au nouveau compte client
           await prisma.order.update({
             where: { id: order.id },
             data: { userId: clientUser.id },
           });
         } else if (!clientUser.password) {
-          // Génération d'un mot de passe pour compte existant
-          generatedPassword = "HERBA-" + Math.floor(1000 + Math.random() * 9000);
+          generatedPassword = "LIFE-" + Math.floor(1000 + Math.random() * 9000);
           clientUser = await prisma.user.update({
             where: { id: clientUser.id },
             data: { password: generatedPassword },
@@ -204,7 +202,7 @@ export async function POST(request) {
       }
 
       if (!clientUser) {
-        clientUser = { name: name || "Client Lifepack", email: targetEmail, phone };
+        clientUser = { name: name || "Lifepack Member", email: targetEmail, phone };
       }
 
       try {
@@ -218,20 +216,23 @@ export async function POST(request) {
           clientPassword: generatedPassword,
         });
       } catch (mailErr) {
-        console.warn("Avertissement envoi mail commande:", mailErr.message);
+        console.warn("Order email delivery notice:", mailErr.message);
       }
 
-      return NextResponse.json({
-        success: true,
-        data: order,
-        accountCreated: Boolean(generatedPassword),
-      }, { status: 201 });
+      return NextResponse.json(
+        {
+          success: true,
+          data: order,
+          accountCreated: Boolean(generatedPassword),
+        },
+        { status: 201 }
+      );
     }
 
-    // Mode simulation si DB non configurée
+    // Fallback simulation
     const fallbackOrder = {
-      id: `HB-${Math.floor(1000 + Math.random() * 9000)}`,
-      orderNumber: `HB-${Math.floor(1000 + Math.random() * 9000)}`,
+      id: `LP-${Math.floor(1000 + Math.random() * 9000)}`,
+      orderNumber: `LP-${Math.floor(1000 + Math.random() * 9000)}`,
       date: new Date().toISOString(),
       ...body,
       status: "À préparer",
@@ -239,17 +240,16 @@ export async function POST(request) {
     try {
       await sendOrderConfirmationEmail({
         order: fallbackOrder,
-        user: { name: name || "Client", email: email || body.email, phone },
+        user: { name: name || "Customer", email: email || body.email, phone },
         items: lines,
       });
-    } catch (e) {
-      // simulation
-    }
+    } catch (e) {}
+
     return NextResponse.json({ success: true, data: fallbackOrder, source: "mock" }, { status: 201 });
   } catch (error) {
-    console.error("Erreur POST /api/orders :", error);
+    console.error("POST /api/orders error:", error);
     return NextResponse.json(
-      { success: false, message: "Impossible d'enregistrer la commande", error: error.message },
+      { success: false, message: "Unable to process order", error: error.message },
       { status: 500 }
     );
   }

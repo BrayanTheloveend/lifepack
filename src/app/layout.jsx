@@ -1,15 +1,15 @@
 import { Providers } from "@/components/providers/Providers";
 
 export const metadata = {
-  title: { default: "Lifepack", template: "%s · Lifepack" },
-  description: "Boutique privée de plantes médicinales. Accès sur parrainage.",
+  title: { default: "Lifepack · Premium Dispensary", template: "%s · Lifepack" },
+  description: "Curated top-shelf cannabis dispensary. Premium strains, concentrates, pre-rolls & edibles. 21+ adult use.",
 };
 
 export const viewport = { themeColor: "#F4EFE6" };
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="fr" suppressHydrationWarning>
+    <html lang="en" suppressHydrationWarning>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />

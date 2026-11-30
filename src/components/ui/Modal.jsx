@@ -1,5 +1,5 @@
 "use client";
-import { Box, CloseButton, Dialog, Heading, Portal, Text } from "@chakra-ui/react";
+import { Box, Button, CloseButton, Dialog, Heading, Portal, Text } from "@chakra-ui/react";
 
 /**
  * Modal / Dialog classique centré à l'écran avec thème sombre Lifepack
@@ -80,6 +80,7 @@ export function ConfirmModal({
   open,
   onClose,
   onConfirm,
+  isLoading,
   title = "Confirmer la suppression",
   message = "Êtes-vous certain de vouloir supprimer cet élément ? Cette action est irréversible.",
   confirmLabel = "Supprimer",
@@ -131,8 +132,9 @@ export function ConfirmModal({
               >
                 {cancelLabel}
               </button>
-              <button
+              <Button
                 type="button"
+                isLoading={isLoading}
                 onClick={onConfirm}
                 style={{
                   height: "38px",
@@ -147,7 +149,7 @@ export function ConfirmModal({
                 }}
               >
                 {confirmLabel}
-              </button>
+              </Button>
             </Dialog.Footer>
           </Dialog.Content>
         </Dialog.Positioner>

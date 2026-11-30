@@ -12,7 +12,7 @@ import { ShimmerProductGrid } from "@/components/ui/Shimmer";
 import { ReassuringError } from "@/components/ui/ReassuringError";
 import { useStore } from "@/store/StoreProvider";
 
-const cats = ["Tout"];
+const defaultCategories = ["All"];
 
 function OfferTicket({ code, label, min, until }) {
   const [copied, setCopied] = useState(false);
@@ -34,7 +34,7 @@ function OfferTicket({ code, label, min, until }) {
           {label}
         </Text>
         <Text fontSize="13px" color="fg.muted">
-          {min > 0 ? `Dès ${price(min)} d'achats. ` : ""}Valable jusqu'au {dateLong(until)}.
+          {min > 0 ? `Orders over ${price(min)}. ` : ""}Valid until {dateLong(until)}.
         </Text>
       </Box>
       <Flex
@@ -58,7 +58,7 @@ function OfferTicket({ code, label, min, until }) {
             setTimeout(() => setCopied(false), 1800);
           }}
         >
-          {copied ? "Copié !" : "Copier le code"}
+          {copied ? "Copied!" : "Copy Code"}
         </Btn>
       </Flex>
     </Flex>
@@ -67,25 +67,43 @@ function OfferTicket({ code, label, min, until }) {
 
 export default function ShopPage() {
   const { products, promotions, loading, error, refetch } = useStore();
-  const [cat, setCat] = useState("Tout");
+  const [cat, setCat] = useState("All");
   const [q, setQ] = useState("");
   const [sort, setSort] = useState("featured");
 
+  // Dynamic categories combined with defaults
+  const categoriesList = useMemo(() => {
+    const presentCats = Array.from(new Set(products.map((p) => p.kind))).filter(Boolean);
+    const combined = ["All", ...new Set([...defaultCategories.slice(1), ...presentCats])];
+    return combined;
+  }, [products]);
+
   const list = useMemo(() => {
-    let l = products.filter((p) => p.status === "Actif");
-    if (cat !== "Tout") l = l.filter((p) => p.category === cat);
+    let l = products.filter((p) => p.status === "Actif" || p.status === "Active");
+    if (cat !== "All" && cat !== "Tout") {
+      l = l.filter((p) => p.kind === cat);
+    }
     if (q.trim()) {
       const s = q.trim().toLowerCase();
-      l = l.filter((p) => p.name.toLowerCase().includes(s) || p.latin.toLowerCase().includes(s));
+      l = l.filter(
+        (p) =>
+          p.name.toLowerCase().includes(s) ||
+          (p.latin && p.latin.toLowerCase().includes(s)) ||
+          (p.tagline && p.tagline.toLowerCase().includes(s)) ||
+          (p.description && p.description.toLowerCase().includes(s))
+      );
     }
     if (sort === "asc") l = [...l].sort((a, b) => a.price - b.price);
     if (sort === "desc") l = [...l].sort((a, b) => b.price - a.price);
-    if (sort === "name") l = [...l].sort((a, b) => a.name.localeCompare(b.name, "fr"));
+    if (sort === "name") l = [...l].sort((a, b) => a.name.localeCompare(b.name, "en"));
     return l;
   }, [products, cat, q, sort]);
 
   const offers = promotions.filter((p) => p.active);
-  const counts = (c) => products.filter((p) => p.status === "Actif" && (c === "Tout" || p.category === c)).length;
+  const counts = (c) =>
+    products.filter(
+      (p) => (p.status === "Actif" || p.status === "Active") && (c === "All" || c === "Tout" || p.kind === c)
+    ).length;
 
   return (
     <>
@@ -94,8 +112,8 @@ export default function ShopPage() {
         <Box maxW="1440px" mx="auto" px={{ base: 5, md: 12 }} py={{ base: 12, md: 18 }}>
           <HStack gap={2} mb={2.5}>
             <Box w="6px" h="6px" borderRadius="full" bg="gold.500" boxShadow="0 0 8px #E5A310" />
-            <Text fontSize="xs" textTransform="uppercase" letterSpacing="0.12em" color="gold.400" fontWeight="600">
-              Herboristerie Confidentielle
+            <Text fontSize="xs" textTransform="uppercase" letterSpacing="0.14em" color="gold.500" fontWeight="700">
+              Dispensary Menu
             </Text>
           </HStack>
           <Heading
@@ -106,10 +124,10 @@ export default function ShopPage() {
             lineHeight="1.05"
             letterSpacing="-0.02em"
           >
-            La sélection des récoltes.
+            Curated Craft Cannabis
           </Heading>
           <Text mt={4} maxW="54ch" color="fg.muted" fontSize="md" lineHeight="1.7">
-            Des plantes récoltées à la main en petits lots de terroir, séchées sous ombrage et expédiées sous pli discret en 48 heures aux membres.
+            Hand-trimmed exotic strains, solventless live rosin, diamond-infused pre-rolls, and precision-dosed edibles. 100% smell-proof vacuum sealed delivery.
           </Text>
         </Box>
       </Box>
@@ -124,11 +142,11 @@ export default function ShopPage() {
           align={{ lg: "center" }}
           mb={8}
         >
-          <Box flex={1} minW={0}>
+          <Box flex={1} minW={0} overflowX="auto">
             <TabBar
               value={cat}
               onChange={setCat}
-              items={cats.map((c) => ({ value: c, label: c, count: counts(c) }))}
+              items={categoriesList.map((c) => ({ value: c, label: c, count: counts(c) }))}
             />
           </Box>
           <Flex gap={3} direction={{ base: "column", sm: "row" }}>
@@ -147,14 +165,18 @@ export default function ShopPage() {
               <Input
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
-                placeholder="Rechercher une herbe..."
-                aria-label="Rechercher une plante"
+                placeholder="Search strains, extracts, vapes..."
+                aria-label="Search dispensary products"
                 h="44px"
                 pl={10}
                 borderRadius="full"
                 bg="bg.panel"
                 borderColor="border"
-                _focusVisible={{ borderColor: "gold.500", boxShadow: "0 0 0 1px {colors.gold.500}", outline: "none" }}
+                _focusVisible={{
+                  borderColor: "gold.500",
+                  boxShadow: "0 0 0 1px {colors.gold.500}",
+                  outline: "none",
+                }}
               />
             </Box>
             <Box minW="200px">
@@ -162,10 +184,10 @@ export default function ShopPage() {
                 value={sort}
                 onChange={setSort}
                 options={[
-                  { value: "featured", label: "Sélection du moment" },
-                  { value: "asc", label: "Prix croissant" },
-                  { value: "desc", label: "Prix décroissant" },
-                  { value: "name", label: "Nom, de A à Z" },
+                  { value: "featured", label: "Featured Drops" },
+                  { value: "asc", label: "Price: Low to High" },
+                  { value: "desc", label: "Price: High to Low" },
+                  { value: "name", label: "Strain: A to Z" },
                 ]}
               />
             </Box>
@@ -180,13 +202,19 @@ export default function ShopPage() {
         ) : list.length === 0 ? (
           <Box py={20} textAlign="center">
             <Text fontFamily="heading" fontSize="28px" mb={2}>
-              Aucune récolte ne correspond.
+              No products found.
             </Text>
             <Text color="fg.muted" mb={6}>
-              Essayez un autre terme de recherche ou sélectionnez une autre catégorie.
+              Try another search term or choose another category.
             </Text>
-            <Btn look="outline" onClick={() => { setQ(""); setCat("Tout"); }}>
-              Réinitialiser les filtres
+            <Btn
+              look="outline"
+              onClick={() => {
+                setQ("");
+                setCat("All");
+              }}
+            >
+              Reset Filters
             </Btn>
           </Box>
         ) : (
@@ -197,7 +225,7 @@ export default function ShopPage() {
               md: "repeat(3, 1fr)",
               xl: "repeat(4, 1fr)",
             }}
-            gap={{md: 6, base: 2}}
+            gap={{ md: 6, base: 2 }}
           >
             {list.map((p) => (
               <ProductCard key={p.id} product={p} />
@@ -206,18 +234,18 @@ export default function ShopPage() {
         )}
       </Box>
 
-      {/* Offers Section (preserved from original app logic) */}
+      {/* Offers Section */}
       {offers.length > 0 && (
         <Box id="offres" borderTopWidth="1px" borderColor="border" bg="bg.subtle" scrollMarginTop="72px">
           <Box maxW="1440px" mx="auto" px={{ base: 5, md: 12 }} py={{ base: 12, md: 16 }}>
             <Flex align="center" gap={2} mb={2}>
               <Sparkles size={16} color="#E5A310" />
               <Text fontSize="12px" fontWeight="700" letterSpacing="0.1em" textTransform="uppercase" color="gold.400">
-                Avantages Membres
+                Dispensary Perks
               </Text>
             </Flex>
             <Heading as="h2" fontFamily="heading" fontWeight="400" fontSize={{ base: "30px", md: "44px" }} mb={8}>
-              Offres en cours
+              Active Deals & Promotions
             </Heading>
             <Grid templateColumns={{ base: "1fr", md: "repeat(3, 1fr)" }} gap={5}>
               {offers.map((o) => (

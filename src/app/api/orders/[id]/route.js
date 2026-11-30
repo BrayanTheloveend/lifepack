@@ -18,7 +18,7 @@ export async function GET(request, { params }) {
 
       if (!order) {
         return NextResponse.json(
-          { success: false, message: "Commande introuvable." },
+          { success: false, message: "Order not found." },
           { status: 404 }
         );
       }
@@ -26,11 +26,11 @@ export async function GET(request, { params }) {
       return NextResponse.json({ success: true, data: order });
     }
 
-    return NextResponse.json({ success: false, message: "Mode simulé." });
+    return NextResponse.json({ success: false, message: "Simulated mode." });
   } catch (error) {
-    console.error(`Erreur GET /api/orders/[id] :`, error);
+    console.error(`GET /api/orders/[id] error:`, error);
     return NextResponse.json(
-      { success: false, message: "Erreur serveur", error: error.message },
+      { success: false, message: "Server error", error: error.message },
       { status: 500 }
     );
   }
@@ -53,9 +53,9 @@ export async function PATCH(request, { params }) {
 
     return NextResponse.json({ success: true, data: updated });
   } catch (error) {
-    console.error(`Erreur PATCH /api/orders/[id] :`, error);
+    console.error(`PATCH /api/orders/[id] error:`, error);
     return NextResponse.json(
-      { success: false, message: "Impossible de modifier la commande", error: error.message },
+      { success: false, message: "Unable to update order", error: error.message },
       { status: 500 }
     );
   }

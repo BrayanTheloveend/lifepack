@@ -40,8 +40,8 @@ export function ProductCard({ product: p }) {
       }}
       role="group"
     >
-      <NextLink href={`/boutique/${p.slug}`} aria-label={`${p.name}, voir la fiche`}>
-        {/* Clean Photographic Image (Minimalist Landscape, like the Reference) */}
+      <NextLink href={`/boutique/${p.slug}`} aria-label={`${p.name}, view details`}>
+        {/* Photographic image container */}
         <Box position="relative" w="full" pt="68%" bg="bg.subtle" borderRadius="lg" overflow="hidden">
           {p.image ? (
             <Box
@@ -60,7 +60,9 @@ export function ProductCard({ product: p }) {
             />
           ) : (
             <Flex position="absolute" inset={0} align="center" justify="center" bg="bg.subtle">
-              <Text fontSize="xs" color="fg.subtle">Plante médicinale</Text>
+              <Text fontSize="xs" color="fg.subtle">
+                Craft Cannabis
+              </Text>
             </Flex>
           )}
 
@@ -85,13 +87,13 @@ export function ProductCard({ product: p }) {
                 borderWidth="1px"
                 borderColor="border.emphasized"
               >
-                Épuisé
+                Sold Out
               </Box>
             </Flex>
           )}
         </Box>
 
-        {/* Minimalist Content (Title, Subtitle, Price, Full-Width Button) */}
+        {/* Card Body */}
         <Flex direction="column" justify="space-between" flex={1} py={{ base: 4, sm: 5 }}>
           <Box>
             {/* Product Title */}
@@ -109,28 +111,17 @@ export function ProductCard({ product: p }) {
             </Text>
 
             {/* Subtitle / Category & Weight */}
-            <Text
-              fontSize="13px"
-              color="fg.muted"
-              mt={1.5}
-              lineHeight="1.4"
-            >
-              {p.category} · {p.weight}
+            <Text fontSize="13px" color="fg.muted" mt={1.5} lineHeight="1.4">
+              {p.kind} · {p.weight}
             </Text>
 
-            {/* Large Prominent Price */}
-            <Text
-              fontFamily="num"
-              fontSize="xl"
-              fontFamily='heading'
-              lineHeight="1"
-              mt={4}
-            >
+            {/* Price */}
+            <Text fontFamily="heading" fontSize="xl" lineHeight="1" mt={4} fontWeight="700">
               {price(p.price)}
             </Text>
           </Box>
 
-          {/* Outlined Action Button with Animated Gold Gradient Text in Uppercase */}
+          {/* Action Button */}
           <Box
             as="button"
             type="button"
@@ -179,13 +170,17 @@ export function ProductCard({ product: p }) {
             {added ? (
               <Flex align="center" gap={1.5} color="#86CFA2">
                 <Check size={15} strokeWidth={2.5} />
-                <Text as="span" fontWeight="700">AJOUTÉ AU PANIER</Text>
+                <Text as="span" fontWeight="700">
+                  ADDED TO CART
+                </Text>
               </Flex>
             ) : soldOut ? (
-              <Text as="span" color="fg.subtle">RUPTURE DE STOCK</Text>
+              <Text as="span" color="fg.subtle">
+                OUT OF STOCK
+              </Text>
             ) : (
               <Text as="span" className="gold-gradient-animated" fontWeight="700">
-                AJOUTER AU PANIER
+                ADD TO CART
               </Text>
             )}
           </Box>

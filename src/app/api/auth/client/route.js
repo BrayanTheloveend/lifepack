@@ -9,13 +9,13 @@ export async function POST(request) {
 
     if (!identifier) {
       return NextResponse.json(
-        { success: false, message: "Veuillez renseigner votre adresse e-mail ou votre code membre." },
+        { success: false, message: "Please enter your email or member code." },
         { status: 400 }
       );
     }
 
     if (process.env.DATABASE_URL) {
-      // 1. Recherche par e-mail
+      // 1. Search by email
       let user = await prisma.user.findFirst({
         where: {
           email: { equals: identifier, mode: "insensitive" },
@@ -29,7 +29,7 @@ export async function POST(request) {
         },
       });
 
-      // 2. Recherche par code de parrainage / code membre
+      // 2. Search by referral / member code
       if (!user) {
         const ref = await prisma.referralCode.findUnique({
           where: { code: identifier.toUpperCase() },
@@ -50,7 +50,7 @@ export async function POST(request) {
         }
       }
 
-      // 3. Recherche par nom ou téléphone si non trouvé
+      // 3. Search by phone or name
       if (!user) {
         user = await prisma.user.findFirst({
           where: {
@@ -73,18 +73,18 @@ export async function POST(request) {
         return NextResponse.json(
           {
             success: false,
-            message: "Aucun membre ne correspond à cet identifiant. Vérifiez votre e-mail ou code de parrainage.",
+            message: "No account found matching this identifier. Please check your email or member code.",
           },
           { status: 404 }
         );
       }
 
-      // 4. Vérification du mot de passe si le compte en possède un et qu'un mot de passe a été fourni
+      // 4. Verify password if account has one and password was provided
       if (password && user.password && user.password.toLowerCase() !== password.toLowerCase()) {
         return NextResponse.json(
           {
             success: false,
-            message: "Mot de passe incorrect. Vous pouvez le retrouver dans l'e-mail de confirmation de votre commande.",
+            message: "Incorrect password. Please verify and try again.",
           },
           { status: 401 }
         );
@@ -98,7 +98,7 @@ export async function POST(request) {
         city: user.city || "",
         address: user.address || "",
         role: user.role,
-        code: user.referralCode?.code || "HERBA-2026",
+        code: user.referralCode?.code || "LIFE-2026",
         joinedAt: user.joinedAt.toISOString(),
       };
 
@@ -110,19 +110,19 @@ export async function POST(request) {
       success: true,
       user: {
         id: "u1",
-        name: "Amina Ndongo",
-        email: identifier.includes("@") ? identifier : "amina.ndongo@example.com",
-        phone: "+237 677 00 11 22",
-        city: "Yaoundé",
+        name: "Alex Morgan",
+        email: identifier.includes("@") ? identifier : "alex@example.com",
+        phone: "+1 (351) 229-5271",
+        city: "Los Angeles",
         role: "CLIENT",
-        code: "HERBA-2026",
+        code: "LIFE-2026",
         joinedAt: new Date().toISOString(),
       },
     });
   } catch (error) {
-    console.error("Erreur /api/auth/client :", error);
+    console.error("Error /api/auth/client:", error);
     return NextResponse.json(
-      { success: false, message: "Erreur lors de l'authentification client.", error: error.message },
+      { success: false, message: "Client authentication error.", error: error.message },
       { status: 500 }
     );
   }

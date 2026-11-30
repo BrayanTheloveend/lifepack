@@ -18,7 +18,7 @@ export default function UsersPage() {
   const [openId, setOpenId] = useState(null);
 
   const stats = (u) => {
-    const mine = orders.filter((o) => o.userId === u.id && o.status !== "Annulée");
+    const mine = orders.filter((o) => (o.userId === u.id || o.email === u.email) && o.status !== "Annulée" && o.status !== "Cancelled");
     return {
       n: mine.length,
       spent: mine.reduce((a, o) => a + o.total, 0),
@@ -29,7 +29,7 @@ export default function UsersPage() {
   const rows = users.filter(
     (u) =>
       !q.trim() ||
-      `${u.name} ${u.email} ${u.city}`.toLowerCase().includes(q.trim().toLowerCase())
+      `${u.name} ${u.email} ${u.city || ""}`.toLowerCase().includes(q.trim().toLowerCase())
   );
   const open = users.find((u) => u.id === openId);
   const sponsor = open?.sponsorId ? users.find((u) => u.id === open.sponsorId) : undefined;
@@ -37,7 +37,7 @@ export default function UsersPage() {
   if (loading && !users.length) {
     return (
       <>
-        <PageHeader title="Utilisateurs" description="Chargement sécurisé des membres de la communauté..." />
+        <PageHeader title="Customers" description="Loading registered members..." />
         <ShimmerTable rows={6} cols={7} />
       </>
     );
@@ -46,7 +46,7 @@ export default function UsersPage() {
   if (error && !users.length) {
     return (
       <>
-        <PageHeader title="Utilisateurs" description="Les membres de la boutique, leur parrain et leur activité." />
+        <PageHeader title="Customers" description="Registered members, referral networks, and lifetime spending." />
         <ReassuringError message={error} onRetry={refetch} />
       </>
     );
@@ -54,12 +54,12 @@ export default function UsersPage() {
 
   return (
     <>
-      <PageHeader title="Utilisateurs" description="Les membres de la boutique, leur parrain et leur activité." />
+      <PageHeader title="Customers" description="Registered members, referral networks, and lifetime purchases." />
       <Input
         value={q}
         onChange={(e) => setQ(e.target.value)}
-        placeholder="Nom, e-mail ou ville"
-        aria-label="Filtrer les utilisateurs"
+        placeholder="Search by name, email, or city"
+        aria-label="Filter customers"
         h="42px"
         maxW="320px"
         mb={5}
@@ -79,7 +79,7 @@ export default function UsersPage() {
         columns={[
           {
             key: "name",
-            header: "Membre",
+            header: "Member",
             render: (u) => (
               <Flex align="center" gap={3}>
                 <Box
@@ -90,7 +90,7 @@ export default function UsersPage() {
                   placeItems="center"
                   fontSize="12px"
                   fontWeight="600"
-                  color="gold.300"
+                  color="gold.500"
                   borderRadius="full"
                 >
                   {initials(u.name)}
@@ -104,16 +104,16 @@ export default function UsersPage() {
               </Flex>
             ),
           },
-          { key: "city", header: "Ville", render: (u) => u.city, hideBelow: "md" },
+          { key: "city", header: "City", render: (u) => u.city || "—", hideBelow: "md" },
           {
             key: "sponsor",
-            header: "Parrain",
-            render: (u) => users.find((x) => x.id === u.sponsorId)?.name ?? "Administration",
+            header: "Referred By",
+            render: (u) => users.find((x) => x.id === u.sponsorId)?.name ?? "Direct / Admin",
             hideBelow: "lg",
           },
-          { key: "orders", header: "Commandes", render: (u) => stats(u).n, hideBelow: "md" },
-          { key: "status", header: "Statut", render: (u) => <StatusTag status={u.status} /> },
-          { key: "spent", header: "Dépensé", align: "right", render: (u) => price(stats(u).spent) },
+          { key: "orders", header: "Orders", render: (u) => stats(u).n, hideBelow: "md" },
+          { key: "status", header: "Status", render: (u) => <StatusTag status={u.status || "Actif"} /> },
+          { key: "spent", header: "Spent", align: "right", render: (u) => price(stats(u).spent) },
           {
             key: "actions",
             header: "Actions",
@@ -126,24 +126,27 @@ export default function UsersPage() {
                   px={2.5}
                   fontSize="12px"
                   onClick={() => setOpenId(u.id)}
-                  title="Voir le profil complet"
+                  title="View full profile"
                 >
                   <Eye size={13} style={{ marginRight: 4 }} />
-                  Détails
+                  Details
                 </Btn>
                 <Btn
-                  look={u.status === "Actif" ? "danger" : "outline"}
+                  look={u.status === "Actif" || u.status === "Active" ? "danger" : "outline"}
                   h="32px"
                   px={2.5}
                   fontSize="11px"
                   onClick={() =>
-                    updateUser({ ...u, status: u.status === "Actif" ? "Suspendu" : "Actif" })
+                    updateUser({
+                      ...u,
+                      status: u.status === "Actif" || u.status === "Active" ? "Suspendu" : "Actif",
+                    })
                   }
-                  title={u.status === "Actif" ? "Suspendre l'accès" : "Réactiver le membre"}
+                  title={u.status === "Actif" || u.status === "Active" ? "Suspend member access" : "Reactivate member"}
                 >
-                  {u.status === "Actif" ? <UserX size={13} /> : <UserCheck size={13} />}
+                  {u.status === "Actif" || u.status === "Active" ? <UserX size={13} /> : <UserCheck size={13} />}
                   <Text as="span" ml={1}>
-                    {u.status === "Actif" ? "Suspendre" : "Activer"}
+                    {u.status === "Actif" || u.status === "Active" ? "Suspend" : "Activate"}
                   </Text>
                 </Btn>
               </HStack>
@@ -152,27 +155,30 @@ export default function UsersPage() {
         ]}
       />
 
-      {/* MODAL CLASSIQUE DE PROFIL UTILISATEUR */}
+      {/* USER PROFILE MODAL */}
       <Modal
         open={!!open}
         onClose={() => setOpenId(null)}
         maxW="540px"
         title={open?.name ?? ""}
-        subtitle={open ? `Membre depuis le ${dateLong(open.joinedAt)}` : undefined}
+        subtitle={open ? `Member since ${dateLong(open.joinedAt || open.createdAt)}` : undefined}
         footer={
           open && (
             <Flex w="full" justify="space-between" align="center" gap={3}>
               <Btn look="outline" onClick={() => setOpenId(null)}>
-                Fermer
+                Close
               </Btn>
               <Btn
-                look={open.status === "Actif" ? "danger" : "primary"}
+                look={open.status === "Actif" || open.status === "Active" ? "danger" : "primary"}
                 onClick={() => {
-                  updateUser({ ...open, status: open.status === "Actif" ? "Suspendu" : "Actif" });
+                  updateUser({
+                    ...open,
+                    status: open.status === "Actif" || open.status === "Active" ? "Suspendu" : "Actif",
+                  });
                   setOpenId(null);
                 }}
               >
-                {open.status === "Actif" ? "Suspendre ce membre" : "Réactiver ce membre"}
+                {open.status === "Actif" || open.status === "Active" ? "Suspend Member" : "Reactivate Member"}
               </Btn>
             </Flex>
           )
@@ -181,26 +187,31 @@ export default function UsersPage() {
         {open && (
           <Flex direction="column" gap={6}>
             <Flex gap={2} align="center">
-              <StatusTag status={open.status} />
+              <StatusTag status={open.status || "Actif"} />
             </Flex>
 
             <Box p={4} borderRadius="lg" bg="bg.panel" borderWidth="1px" borderColor="border">
-              <Text fontSize="12px" fontWeight="600" textTransform="uppercase" letterSpacing="0.08em" color="gold.400" mb={2}>
-                Coordonnées du membre
+              <Text fontSize="12px" fontWeight="600" textTransform="uppercase" letterSpacing="0.08em" color="gold.500" mb={2}>
+                Member Contact Info
               </Text>
               <Text fontWeight="600">{open.email}</Text>
-              <Text fontSize="sm" color="fg.muted">{open.phone || "Téléphone non renseigné"}</Text>
-              <Text fontSize="sm" color="fg.muted">{open.city || "Ville non renseignée"}</Text>
+              <Text fontSize="sm" color="fg.muted">
+                {open.phone || "No phone on file"}
+              </Text>
+              <Text fontSize="sm" color="fg.muted">
+                {open.address ? `${open.address}, ` : ""}
+                {open.city || "No city on file"}
+              </Text>
             </Box>
 
             <Flex gap={0} borderWidth="1px" borderColor="border" borderRadius="lg" overflow="hidden" textAlign="center">
               {[
-                { l: "Commandes", v: String(stats(open).n) },
-                { l: "Dépensé", v: price(stats(open).spent) },
-                { l: "Filleuls", v: String(stats(open).kids) },
+                { l: "Orders", v: String(stats(open).n) },
+                { l: "Total Spent", v: price(stats(open).spent) },
+                { l: "Referred", v: String(stats(open).kids) },
               ].map((s, i) => (
                 <Box key={s.l} flex={1} py={4} px={2} borderLeftWidth={i ? "1px" : 0} borderColor="border" bg="bg.panel">
-                  <Text fontFamily="heading" fontSize="22px" color="gold.300">
+                  <Text fontFamily="heading" fontSize="22px" color="gold.500" fontWeight="700">
                     {s.v}
                   </Text>
                   <Text fontSize="12px" color="fg.muted">
@@ -211,16 +222,16 @@ export default function UsersPage() {
             </Flex>
 
             <Box p={4} borderRadius="lg" bg="bg.panel" borderWidth="1px" borderColor="border">
-              <Text fontSize="12px" fontWeight="600" textTransform="uppercase" letterSpacing="0.08em" color="gold.400" mb={2}>
-                Parrainage & Réseau
+              <Text fontSize="12px" fontWeight="600" textTransform="uppercase" letterSpacing="0.08em" color="gold.500" mb={2}>
+                Referral & Affiliate Network
               </Text>
               <Text fontSize="sm" color="fg.muted">
-                Parrain référent : <strong style={{ color: "#ffffff" }}>{sponsor?.name ?? "Administration"}</strong>
+                Referred by: <strong style={{ color: "var(--chakra-colors-fg)" }}>{sponsor?.name ?? "Direct / Lifepack Admin"}</strong>
               </Text>
               <Text fontSize="sm" color="fg.muted" mt={1}>
-                Code personnel :{" "}
-                <Text as="span" fontWeight="700" color="gold.300" letterSpacing="0.06em">
-                  {open.code || "HERBA-2026"}
+                Personal referral code:{" "}
+                <Text as="span" fontWeight="700" color="gold.500" letterSpacing="0.06em">
+                  {open.code || "LIFE-2026"}
                 </Text>
               </Text>
             </Box>

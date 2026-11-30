@@ -1,7 +1,7 @@
 "use client";
 import { useState, useTransition } from "react";
 import { Box, Flex, Grid, Heading, Text, HStack, Button, Input } from "@chakra-ui/react";
-import { User, Lock, ArrowRight, ShieldCheck, Sparkles, Mail, Key } from "lucide-react";
+import { Mail, Key } from "lucide-react";
 import { Btn } from "@/components/ui/Btn";
 import { TextField } from "@/components/ui/Fields";
 import { TabBar } from "@/components/ui/TabBar";
@@ -17,13 +17,10 @@ export default function AccountPage() {
   const [loginError, setLoginError] = useState("");
   const [isPending, startTransition] = useTransition();
 
-  // État du formulaire profil
   const [profileForm, setProfileForm] = useState(null);
   const [saved, setSaved] = useState(false);
   const [copied, setCopied] = useState(false);
 
-  // Initialisation du formulaire profil si clientUser est présent
-  const activeUser = clientUser || profileForm;
   const currentForm = profileForm || {
     name: clientUser?.name || "",
     email: clientUser?.email || "",
@@ -40,7 +37,7 @@ export default function AccountPage() {
     e?.preventDefault();
     const val = identifier.trim();
     if (!val) {
-      setLoginError("Veuillez renseigner votre e-mail ou votre code membre.");
+      setLoginError("Please enter your email address or member code.");
       return;
     }
     setLoginError("");
@@ -62,56 +59,54 @@ export default function AccountPage() {
             city: data.user.city || "",
           });
         } else {
-          setLoginError(data.message || "Identifiant introuvable. Vérifiez votre saisie.");
+          setLoginError(data.message || "Account not found. Please verify your credentials.");
         }
       } catch (err) {
-        console.error("Erreur de connexion client:", err);
-        setLoginError("Connexion momentanément indisponible. Vos données restent sécurisées.");
+        console.error("Client sign in error:", err);
+        setLoginError("Sign-in temporarily unavailable. Please try again.");
       }
     });
   };
 
-  // --- ÉCRAN DE CONNEXION CLIENT DIRECT SUR LA PAGE ---
+  // --- CLIENT LOGIN SCREEN ---
   if (!clientUser) {
     return (
       <Box maxW="680px" mx="auto" px={{ base: 5, md: 8 }} py={{ base: 14, md: 24 }}>
-        {/* Glow & Badge */}
         <Box textAlign="center" mb={8}>
           <HStack justify="center" gap={2} mb={2}>
             <Box w="6px" h="6px" borderRadius="full" bg="gold.500" boxShadow="0 0 8px #E5A310" />
-            <Text fontSize="xs" textTransform="uppercase" letterSpacing="0.12em" color="gold.400" fontWeight="600">
-              Espace Privé Membre
+            <Text fontSize="xs" textTransform="uppercase" letterSpacing="0.12em" color="gold.500" fontWeight="700">
+              Member Portal
             </Text>
           </HStack>
           <Heading
             as="h1"
             fontFamily="heading"
             fontWeight="400"
-            fontSize={{ base: "md", md: "lg" }}
+            fontSize={{ base: "32px", md: "48px" }}
             lineHeight="1.1"
             color="fg"
           >
-            Connexion à votre compte
+            Sign in to Your Account
           </Heading>
           <Text color="fg.muted" mt={3} fontSize="md" maxW="46ch" mx="auto">
-            Accédez à vos commandes, à votre adresse de livraison et à votre code de parrainage exclusif.
+            Access your orders, tracking information, and exclusive dispensary member rewards.
           </Text>
         </Box>
 
-        {/* Formulaire de Login Client */}
         <Box
           borderWidth="1px"
           borderColor="rgba(229, 163, 16, 0.25)"
-          bg="white"
+          bg="bg.panel"
           backdropFilter="blur(16px)"
           borderRadius="2xl"
           p={{ base: 6, sm: 8 }}
-          boxShadow="0 18px 50px rgba(0, 0, 0, 0.5), 0 0 35px rgba(229, 163, 16, 0.05)"
+          boxShadow="0 18px 50px rgba(0, 0, 0, 0.08), 0 0 35px rgba(229, 163, 16, 0.05)"
         >
           <form onSubmit={handleLoginSubmit}>
             <Box mb={5}>
               <Text fontSize="sm" fontWeight="600" color="fg" mb={2}>
-                Adresse e-mail ou Code personnel
+                Email Address or Member Code
               </Text>
               <Box position="relative">
                 <Box
@@ -119,7 +114,7 @@ export default function AccountPage() {
                   left={3.5}
                   top="50%"
                   transform="translateY(-50%)"
-                  color="gold.400"
+                  color="gold.500"
                   pointerEvents="none"
                   zIndex={1}
                 >
@@ -131,7 +126,7 @@ export default function AccountPage() {
                     setIdentifier(e.target.value);
                     setLoginError("");
                   }}
-                  placeholder="amina.ndongo@example.com"
+                  placeholder="alex@example.com"
                   h="48px"
                   pl={10}
                   bg="bg.panel"
@@ -149,7 +144,7 @@ export default function AccountPage() {
             <Box mb={5}>
               <Flex justify="space-between" align="baseline" mb={2}>
                 <Text fontSize="sm" fontWeight="600" color="fg">
-                  Mot de passe
+                  Password (optional if using member code)
                 </Text>
               </Flex>
               <Box position="relative">
@@ -158,7 +153,7 @@ export default function AccountPage() {
                   left={3.5}
                   top="50%"
                   transform="translateY(-50%)"
-                  color="gold.400"
+                  color="gold.500"
                   pointerEvents="none"
                   zIndex={1}
                 >
@@ -171,7 +166,7 @@ export default function AccountPage() {
                     setPassword(e.target.value);
                     setLoginError("");
                   }}
-                  placeholder="Reçu par e-mail lors de votre commande"
+                  placeholder="Enter your password"
                   h="48px"
                   pl={10}
                   bg="bg.panel"
@@ -209,14 +204,14 @@ export default function AccountPage() {
               }}
               loading={isPending}
             >
-              Accéder à mon espace membre
+              Sign In to Member Portal
             </Button>
           </form>
 
-          {/* Contact Assistance */}
+          {/* Help & Contact */}
           <Box mt={6} pt={6} borderTopWidth="1px" borderColor="border" textAlign="center">
             <Text fontSize="12.5px" color="fg.subtle">
-              Besoin d'assistance avec votre compte ou vos commandes ?
+              Need assistance with your account or order status?
             </Text>
             <HStack justify="center" gap={4} mt={2} fontSize="13px" fontWeight="600" wrap="wrap">
               <Box as="a" href="mailto:Lifepacks44@gmail.com" color="gold.600" _hover={{ textDecoration: "underline" }}>
@@ -233,62 +228,69 @@ export default function AccountPage() {
     );
   }
 
-  // --- ESPACE CLIENT CONNECTÉ ---
+  // --- LOGGED IN CLIENT DASHBOARD ---
   const mine = orders.filter((o) => o.userId === clientUser.id || o.email === clientUser.email);
   const myCode = codes.find((c) => c.code === clientUser.code);
   const godchildren = users.filter((u) => u.sponsorId === clientUser.id);
-  const productName = (id) => products.find((p) => p.id === id)?.name ?? "Plante médicinale";
+  const productName = (id) => products.find((p) => p.id === id || p.slug === id)?.name ?? "Cannabis Product";
 
   return (
     <Box maxW="1100px" mx="auto" px={{ base: 5, md: 12 }} py={{ base: 10, md: 16 }}>
-      {/* Header Profil */}
+      {/* Profile Header */}
       <Flex justify="space-between" align="end" gap={6} wrap="wrap" mb={10}>
         <Box>
           <Text color="fg.muted" mb={2} fontSize="sm">
-            Membre privilégié depuis le {clientUser.joinedAt ? dateLong(clientUser.joinedAt) : "2026"}
+            Dispensary Member since {clientUser.joinedAt ? dateLong(clientUser.joinedAt) : "2026"}
           </Text>
           <Heading as="h1" fontFamily="heading" fontWeight="400" fontSize={{ base: "40px", md: "64px" }} lineHeight="1">
-            Bonjour, {clientUser.name ? clientUser.name.split(" ")[0] : "Membre"}
+            Welcome, {clientUser.name ? clientUser.name.split(" ")[0] : "Member"}
           </Heading>
         </Box>
         <Btn look="quiet" onClick={logoutClient}>
-          Se déconnecter
+          Sign Out
         </Btn>
       </Flex>
 
-      {/* Navigation des onglets */}
+      {/* Tabs Navigation */}
       <TabBar
         value={tab}
         onChange={setTab}
         items={[
-          { value: "orders", label: "Mes commandes", count: mine.length },
-          { value: "profile", label: "Mes informations" },
-          { value: "referral", label: "Parrainage" },
+          { value: "orders", label: "My Orders", count: mine.length },
+          { value: "profile", label: "Profile & Address" },
+          { value: "referral", label: "Referral & Rewards" },
         ]}
       />
 
-      {/* Contenu des onglets */}
+      {/* Tab Panels */}
       <Box pt={8}>
         {tab === "orders" &&
           (mine.length === 0 ? (
             <Box py={16} textAlign="center">
               <Text fontFamily="heading" fontSize="24px" mb={2}>
-                Aucune commande enregistrée
+                No orders yet
               </Text>
               <Text color="fg.muted" mb={6}>
-                Vos récoltes commandées s'afficheront ici en toute transparence.
+                Your order history and tracking updates will appear here.
               </Text>
               <Btn asChild>
-                <a href="/boutique">Explorer la boutique</a>
+                <a href="/boutique">Browse Dispensary Menu</a>
               </Btn>
             </Box>
           ) : (
             <Flex direction="column" gap={4}>
               {mine.map((o) => (
-                <Box key={o.id} borderWidth="1px" borderColor="border" bg="bg.subtle" p={{ base: 5, md: 6 }} borderRadius="xl">
+                <Box
+                  key={o.id}
+                  borderWidth="1px"
+                  borderColor="border"
+                  bg="bg.subtle"
+                  p={{ base: 5, md: 6 }}
+                  borderRadius="xl"
+                >
                   <Flex justify="space-between" gap={4} wrap="wrap" mb={3}>
                     <Box>
-                      <Text fontWeight="600" color="gold.300">
+                      <Text fontWeight="600" color="gold.500">
                         {o.orderNumber || o.id}
                       </Text>
                       <Text fontSize="sm" color="fg.muted">
@@ -297,15 +299,15 @@ export default function AccountPage() {
                     </Box>
                     <Flex align="center" gap={4}>
                       <StatusTag status={o.status} />
-                      <Text fontWeight="600">{price(o.total)}</Text>
+                      <Text fontWeight="700">{price(o.total)}</Text>
                     </Flex>
                   </Flex>
                   <Text fontSize="sm" color="fg.muted">
                     {o.lines && o.lines.length > 0
                       ? o.lines.map((l) => `${productName(l.productId)} × ${l.qty}`).join(", ")
                       : o.items
-                      ? o.items.map((it) => `${it.product?.name || "Plante"} × ${it.qty}`).join(", ")
-                      : "Articles confidentiels"}
+                      ? o.items.map((it) => `${it.product?.name || "Product"} × ${it.qty}`).join(", ")
+                      : "Discreet craft package"}
                   </Text>
                 </Box>
               ))}
@@ -325,16 +327,16 @@ export default function AccountPage() {
             }}
           >
             <Grid templateColumns={{ base: "1fr", md: "1fr 1fr" }} gap={5} mb={6}>
-              <TextField label="Nom complet" value={currentForm.name} onChange={setFormKey("name")} />
-              <TextField label="Adresse e-mail" type="email" value={currentForm.email} onChange={setFormKey("email")} />
-              <TextField label="Téléphone" value={currentForm.phone} onChange={setFormKey("phone")} />
-              <TextField label="Ville" value={currentForm.city} onChange={setFormKey("city")} />
+              <TextField label="Full Name" value={currentForm.name} onChange={setFormKey("name")} />
+              <TextField label="Email Address" type="email" value={currentForm.email} onChange={setFormKey("email")} />
+              <TextField label="Phone Number" value={currentForm.phone} onChange={setFormKey("phone")} />
+              <TextField label="City" value={currentForm.city} onChange={setFormKey("city")} />
             </Grid>
             <Flex align="center" gap={4}>
-              <Btn type="submit">Enregistrer les modifications</Btn>
+              <Btn type="submit">Save Changes</Btn>
               {saved && (
                 <Text fontSize="sm" color="#86CFA2" role="status">
-                  Informations enregistrées.
+                  Information saved successfully.
                 </Text>
               )}
             </Flex>
@@ -344,7 +346,7 @@ export default function AccountPage() {
         {tab === "referral" && (
           <Box maxW="720px">
             <Text color="fg.muted" lineHeight="1.8" mb={8}>
-              Votre code ouvre la boutique à une personne de confiance. Chaque code dispose d'un nombre d'accès limité : choisissez avec discernement.
+              Share your personal invite code with friends. Each verified referral earns you exclusive store credits on future drops.
             </Text>
             <Flex
               borderWidth="1px"
@@ -359,42 +361,42 @@ export default function AccountPage() {
             >
               <Box>
                 <Text fontSize="sm" color="fg.muted" mb={1}>
-                  Votre code de parrainage exclusif
+                  Your Exclusive Referral Code
                 </Text>
-                <Text fontFamily="heading" fontSize={{ base: "34px", md: "44px" }} letterSpacing="0.06em" color="gold.300">
-                  {clientUser.code || "HERBA-2026"}
+                <Text fontFamily="heading" fontSize={{ base: "34px", md: "44px" }} letterSpacing="0.06em" color="gold.500">
+                  {clientUser.code || "LIFE-2026"}
                 </Text>
                 {myCode && (
                   <Text fontSize="sm" color="fg.muted" mt={1}>
-                    {myCode.uses} accès utilisé{myCode.uses > 1 ? "s" : ""} sur {myCode.limit}
+                    {myCode.uses} out of {myCode.limit} uses claimed
                   </Text>
                 )}
               </Box>
               <Btn
                 onClick={() => {
-                  navigator.clipboard?.writeText(clientUser.code || "HERBA-2026");
+                  navigator.clipboard?.writeText(clientUser.code || "LIFE-2026");
                   setCopied(true);
                   setTimeout(() => setCopied(false), 1800);
                 }}
               >
-                {copied ? "Copié" : "Copier le code"}
+                {copied ? "Copied!" : "Copy Code"}
               </Btn>
             </Flex>
 
             <Heading as="h2" fontFamily="heading" fontWeight="500" fontSize="24px" mt={10} mb={4}>
-              Vos filleuls ({godchildren.length})
+              Referred Members ({godchildren.length})
             </Heading>
             <Flex direction="column">
               {godchildren.length === 0 ? (
                 <Text color="fg.muted" fontSize="sm">
-                  Vous n'avez pas encore parrainé de membre.
+                  You haven&apos;t referred any members yet.
                 </Text>
               ) : (
                 godchildren.map((g) => (
                   <Flex key={g.id} justify="space-between" py={3} borderTopWidth="1px" borderColor="border" fontSize="sm">
                     <Text>{g.name}</Text>
                     <Text color="fg.muted">
-                      {g.city}, depuis le {dateLong(g.joinedAt)}
+                      {g.city}, joined {dateLong(g.joinedAt)}
                     </Text>
                   </Flex>
                 ))

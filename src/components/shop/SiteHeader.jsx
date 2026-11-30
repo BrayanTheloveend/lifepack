@@ -2,16 +2,16 @@
 import { Box, Flex, HStack, Text } from "@chakra-ui/react";
 import NextLink from "next/link";
 import { usePathname } from "next/navigation";
-import { ShoppingBag, User, Search } from "lucide-react";
+import { ShoppingBag, User } from "lucide-react";
 import { Logo } from "@/components/brand/Logo";
 import { Ic } from "@/components/ui/Ic";
 import { useCart } from "@/store/CartProvider";
 import { useStore } from "@/store/StoreProvider";
 
 const nav = [
-  { label: "Boutique", href: "/boutique" },
-  { label: "Offres", href: "/boutique#offres" },
-  { label: "Mon compte", href: "/compte" },
+  { label: "Dispensary", href: "/boutique" },
+  { label: "Deals & Offers", href: "/boutique#offres" },
+  { label: "My Account", href: "/compte" },
   { label: "Contact", href: "mailto:Lifepacks44@gmail.com", external: true },
 ];
 
@@ -24,11 +24,23 @@ export function SiteHeader() {
   return (
     <>
       {promo && (
-        <Box display={'none'} bg="red.800" color="white" fontSize="13px" fontWeight="600" textAlign="center" py={2} px={4}>
-          {promo.label} avec le code <Text as="span" fontWeight="700" letterSpacing="0.08em">{promo.code}</Text>
+        <Box display="none" bg="red.800" color="white" fontSize="13px" fontWeight="600" textAlign="center" py={2} px={4}>
+          {promo.label} with code{" "}
+          <Text as="span" fontWeight="700" letterSpacing="0.08em">
+            {promo.code}
+          </Text>
         </Box>
       )}
-      <Box as="header" position="sticky" top={0} zIndex={20} bg="bg.panel" borderBottomWidth="1px" borderColor="border" boxShadow="0 2px 10px rgba(0,0,0,0.03)">
+      <Box
+        as="header"
+        position="sticky"
+        top={0}
+        zIndex={20}
+        bg="bg.panel"
+        borderBottomWidth="1px"
+        borderColor="border"
+        boxShadow="0 2px 10px rgba(0,0,0,0.03)"
+      >
         <Flex maxW="1440px" mx="auto" px={{ base: 5, md: 12 }} h="72px" align="center" justify="space-between" gap={6}>
           <Logo href="/boutique" size={26} />
 
@@ -44,11 +56,7 @@ export function SiteHeader() {
                   _hover={{ color: "gold.300", textDecoration: "none" }}
                   transition="color .2s"
                 >
-                  {n.external ? (
-                    <a href={n.href}>{n.label}</a>
-                  ) : (
-                    <NextLink href={n.href}>{n.label}</NextLink>
-                  )}
+                  {n.external ? <a href={n.href}>{n.label}</a> : <NextLink href={n.href}>{n.label}</NextLink>}
                 </Box>
               );
             })}
@@ -67,8 +75,12 @@ export function SiteHeader() {
               _hover={{ color: "gold.500" }}
               mr={2}
             >
-              <Text as="span" color="fg.subtle">Direct :</Text>
-              <Text as="span" color="fg">+1 (351) 229-5271</Text>
+              <Text as="span" color="fg.subtle">
+                Direct:
+              </Text>
+              <Text as="span" color="fg">
+                +1 (351) 229-5271
+              </Text>
             </Box>
             <Box
               asChild
@@ -79,7 +91,7 @@ export function SiteHeader() {
               _hover={{ color: "gold.300", bg: "bg.subtle" }}
               transition="all .2s"
             >
-              <NextLink href="/compte" aria-label="Mon compte">
+              <NextLink href="/compte" aria-label="My Account">
                 <Ic icon={User} size={20} />
               </NextLink>
             </Box>
@@ -88,7 +100,7 @@ export function SiteHeader() {
               as="button"
               type="button"
               onClick={() => setOpen(true)}
-              aria-label={`Ouvrir le panier, ${count} article${count > 1 ? "s" : ""}`}
+              aria-label={`Open cart, ${count} item${count !== 1 ? "s" : ""}`}
               display="inline-flex"
               alignItems="center"
               gap={2.5}
@@ -104,7 +116,9 @@ export function SiteHeader() {
               transition="all .2s"
             >
               <Ic icon={ShoppingBag} size={16} />
-              <Text as="span" display={{ base: "none", sm: "inline" }}>Panier</Text>
+              <Text as="span" display={{ base: "none", sm: "inline" }}>
+                Cart
+              </Text>
               <Box
                 as="span"
                 minW="20px"

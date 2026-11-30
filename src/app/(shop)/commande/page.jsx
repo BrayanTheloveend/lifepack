@@ -30,7 +30,7 @@ export default function CheckoutPage() {
   const [placed, setPlaced] = useState(null);
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
 
-  const extraShipping = shippingMethod === "overnight" ? 55 : 0;
+  const extraShipping = shippingMethod === "overnight" ? 55 : 25;
   const finalShipping = totals.shipping + extraShipping;
   const finalTotal = Math.max(0, totals.subtotal - totals.discount + finalShipping);
 
@@ -236,7 +236,7 @@ export default function CheckoutPage() {
               <Flex justify="space-between" align="center" wrap="wrap" gap={2}>
                 <Text fontWeight="600">Regular Delivery (USPS / UPS · 2-3 business days)</Text>
                 <Text fontWeight="600" color={totals.shipping === 0 ? "gold.500" : "fg"}>
-                  {totals.shipping === 0 ? "Free ($0)" : price(totals.shipping)}
+                  {totals.shipping + extraShipping === 0 ? "Free ($0)" : price(totals.shipping + extraShipping)}
                 </Text>
               </Flex>
               <Text fontSize="xs" color="fg.muted" mt={1}>

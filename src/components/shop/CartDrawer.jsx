@@ -122,12 +122,12 @@ export function CartDrawer() {
                   </Text>
                 </Flex>
               )}
-              <Flex justify="space-between">
+              {/* <Flex justify="space-between">
                 <Text color="fg.muted">Shipping</Text>
                 <Text fontFamily="num">
                   {totals.shipping === 0 ? "Free" : price(totals.shipping)}
                 </Text>
-              </Flex>
+              </Flex> */}
               <Flex justify="space-between" fontSize="lg" fontWeight="600" pt={3} borderTopWidth="1px" borderColor="border">
                 <Text>Total</Text>
                 <Text fontFamily="num" fontWeight="700" color="gold.400">

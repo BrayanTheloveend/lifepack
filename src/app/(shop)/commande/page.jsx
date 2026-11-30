@@ -19,11 +19,11 @@ export default function CheckoutPage() {
   const { lines, totals, promo, clear } = useCart();
   const { currentUser, addOrder, orders, usePromo } = useStore();
   const [form, setForm] = useState({
-    name: currentUser?.name || "",
-    email: currentUser?.email || "",
-    phone: currentUser?.phone || "",
-    city: currentUser?.city || "",
-    address: currentUser?.address || "",
+    name:  "",
+    email:  "",
+    phone:  "",
+    city:  "",
+    address: "",
     note: "",
   });
   const [payment, setPayment] = useState("Crypto (USDT & BTC)");

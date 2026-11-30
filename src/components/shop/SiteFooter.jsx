@@ -88,7 +88,7 @@ export function SiteFooter() {
                   </Text>
                   <Box
                     as="a"
-                    href="tel:+13512295271"
+                    href="tel:+15303220312"
                     fontSize="14px"
                     fontWeight="600"
                     color="fg"

@@ -165,7 +165,11 @@ export function generateOrderEmailHtml({ order, user, items, clientPassword }) {
           <!-- Header -->
           <tr>
             <td align="center" style="background-color: #EAE3D5; padding: 35px 30px; border-bottom: 2px solid #B87A04;">
-              <div style="width: 8px; height: 8px; background: #B87A04; border-radius: 50%; margin: 0 auto 8px;"></div>
+              <img
+                src="https://www.lifepack.site/assets/logo.png"
+                alt="Logo"
+                style="display: block; width: auto; max-width: 120px; height: 28px; margin: 0 auto 8px; object-fit: contain;"
+              />
               <h1 style="margin: 0; font-family: ${FONT_TITLE}; font-size: 24px; letter-spacing: 0.15em; text-transform: uppercase; color: #181C18; font-weight: 600;">
                 L I F E P A C K
               </h1>
@@ -233,7 +237,7 @@ export function generateOrderEmailHtml({ order, user, items, clientPassword }) {
                         <td align="right" style="padding: 4px 0; color: #eaecea;">${order.shipping > 0 ? formatPrice(order.shipping) : "Free"}</td>
                       </tr>
                       <tr>
-                        <td style="padding: 12px 0 0; border-top: 1px solid #e5a310; font-family: ${FONT_TITLE}; font-size: 16px; font-weight: 600; color: #ffffff;">${showPayment ? "Total due (USD)" : "Total paid (USD)"}</td>
+                        <td style="padding: 12px 0 0; border-top: 1px solid #e5a310; font-family: ${FONT_TITLE}; font-size: 16px; font-weight: 600; color: #040404ff;">${showPayment ? "Total due (USD)" : "Total paid (USD)"}</td>
                         <td align="right" style="padding: 12px 0 0; border-top: 1px solid #e5a310; font-family: ${FONT_TITLE}; font-size: 20px; font-weight: 600; color: #f7ce55;">${formatPrice(order.total)}</td>
                       </tr>
                     </table>
@@ -255,7 +259,7 @@ export function generateOrderEmailHtml({ order, user, items, clientPassword }) {
                     <div style="font-size: 12px; text-transform: uppercase; color: #e5a310; letter-spacing: 0.08em; margin-bottom: 6px; font-weight: 600;">
                       Delivery address
                     </div>
-                    <div style="font-size: 14px; color: #e0e4e0; line-height: 1.5;">
+                    <div style="font-size: 14px; color: #292929ff; line-height: 1.5;">
                       ${esc(user?.name || "Client")}<br>
                       ${esc(order.address)}, ${esc(order.city)}<br>
                       ${user?.phone ? `<span style="font-size: 12px; color: #8a968a;">Tel: ${esc(user.phone)}</span>` : ""}
@@ -306,7 +310,7 @@ export function generateOrderEmailHtml({ order, user, items, clientPassword }) {
           <tr>
             <td align="center" style="padding: 24px 30px; background-color: #EAE3D5; border-top: 1px solid #D8CEBC;">
               <p style="margin: 0 0 6px; font-size: 13px; color: #181C18; font-weight: 600;">
-                Support & Direct Assistance: <a href="mailto:Lifepacks44@gmail.com" style="color: #9C6304; text-decoration: none;">Lifepacks44@gmail.com</a> &bull; <a href="tel:+13512295271" style="color: #181C18; text-decoration: none;">+1 (351) 229-5271</a>
+                Support & Direct Assistance: <a href="mailto:Lifepacks44@gmail.com" style="color: #9C6304; text-decoration: none;">Lifepacks44@gmail.com</a> &bull; <a href="https://wa.me/15303220312?text=Hello%2C%20I%20would%20like%20to%20get%20more%20information%20about%20my%20order." style="color: #181C18; text-decoration: none;">+1 (530) 322-0312</a>
               </p>
               <p style="margin: 0; font-size: 11px; color: #727B70;">
                 Lifepack © ${new Date().getFullYear()} — Premier Craft Cannabis Dispensary. 21+ adult use only. All orders are discreetly vacuum-sealed.

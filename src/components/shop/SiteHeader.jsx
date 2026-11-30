@@ -65,7 +65,7 @@ export function SiteHeader() {
           <HStack gap={3}>
             <Box
               as="a"
-              href="tel:+13512295271"
+              href="tel:+15303220312"
               display={{ base: "none", lg: "inline-flex" }}
               alignItems="center"
               gap={1.5}

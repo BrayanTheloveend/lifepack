@@ -511,10 +511,10 @@ export default function CheckoutPage() {
               fontWeight="600"
               _hover={{ textDecoration: "underline" }}
             >
-              ✉ Lifepacks44@gmail.com
+              ✉ sales@lifepack.site
             </Box>
             <Box as="a" href="tel:+13512295271" color="fg" fontWeight="600" _hover={{ color: "gold.500" }}>
-              ✆ +1 (351) 229-5271
+              ✆ +1 (530) 322-0312
             </Box>
           </Flex>
         </Box>

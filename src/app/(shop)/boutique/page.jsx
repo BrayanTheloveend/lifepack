@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import { Box, Flex, Grid, Heading, HStack, Input, Text } from "@chakra-ui/react";
 import { Search, Sparkles } from "lucide-react";
 import { ProductCard } from "@/components/shop/ProductCard";
+import { PaymentNoticeBanner } from "@/components/shop/PaymentNotice";
 import { Btn } from "@/components/ui/Btn";
 import { Ic } from "@/components/ui/Ic";
 import { SelectField } from "@/components/ui/Fields";
@@ -107,6 +108,8 @@ export default function ShopPage() {
 
   return (
     <>
+      <PaymentNoticeBanner />
+
       {/* Page Header */}
       <Box borderBottomWidth="1px" borderColor="border" bg="bg.subtle">
         <Box maxW="1440px" mx="auto" px={{ base: 5, md: 12 }} py={{ base: 12, md: 18 }}>

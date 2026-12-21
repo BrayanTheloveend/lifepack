@@ -47,7 +47,7 @@ export function PaymentNoticeModal() {
       }
     >
       <Flex direction="column" gap={4}>
-        {/* On-site Crypto Box */}
+        {/* Digital Payment Box */}
         <Box
           p={4}
           borderWidth="1px"
@@ -58,19 +58,19 @@ export function PaymentNoticeModal() {
           <HStack gap={2.5} mb={2}>
             <Ic icon={Wallet} size={18} color="gold.400" />
             <Text fontWeight="700" fontSize="15px" color="gold.400">
-              1. Direct On-Site Payment: Crypto Only
+              Accepted Digital Payments
             </Text>
           </HStack>
           <Text fontSize="13.5px" color="fg.muted" lineHeight="1.65">
-            Automatic checkout directly on our website is exclusively available via{" "}
+            We accept{" "}
             <Text as="span" color="fg" fontWeight="600">
-              Cryptocurrency (USDT TRC-20 &amp; Bitcoin BTC)
-            </Text>{" "}
-            with 0% intermediary fees and instant QR code scanning.
+              Chime, Venmo, Apple Pay, Zelle &amp; Cash App
+            </Text>
+            . Once you submit your order form, you will receive a confirmation email and be redirected directly to our team on Telegram.
           </Text>
         </Box>
 
-        {/* Manual Email Payment Box */}
+        {/* Contact / Telegram Box */}
         <Box
           p={4}
           borderWidth="1px"
@@ -81,39 +81,33 @@ export function PaymentNoticeModal() {
           <HStack gap={2.5} mb={2}>
             <Ic icon={Mail} size={18} color="fg" />
             <Text fontWeight="700" fontSize="15px" color="fg">
-              2. Manual Payment: Zelle, Chime, Apple Pay &amp; Venmo
+              24/7 Telegram Order Desk (@lifepacksca)
             </Text>
           </HStack>
           <Text fontSize="13.5px" color="fg.muted" lineHeight="1.65" mb={3}>
-            Prefer to pay with{" "}
-            <Text as="span" color="fg" fontWeight="600">
-              Zelle, Chime, Apple Pay, or Venmo
-            </Text>
-            ? These payment methods are handled{" "}
-            <Text as="span" color="fg" fontWeight="600">
-              manually by email with our team
-            </Text>
-            . Reach out with your order details and our staff will assist you promptly:
+            For order inquiries or to finalize your payment, message us on Telegram or reach out by email:
           </Text>
           <Flex wrap="wrap" gap={3} align="center" fontSize="13px">
             <Box
               as="a"
-              href="mailto:Lifepacks44@gmail.com"
+              href="https://t.me/lifepacksca"
+              target="_blank"
+              rel="noopener noreferrer"
               color="gold.400"
               fontWeight="700"
-              _hover={{ textDecoration: "underline" }}
+              textDecoration="underline"
             >
-              Lifepacks44@gmail.com
+              https://t.me/lifepacksca (@lifepacksca)
             </Box>
             <Text color="fg.subtle">·</Text>
             <Box
               as="a"
-              href="tel:+13512295271"
+              href="mailto:Lifepacks44@gmail.com"
               color="fg"
               fontWeight="600"
               _hover={{ color: "gold.400" }}
             >
-              +1 (351) 229-5271
+              Lifepacks44@gmail.com
             </Box>
           </Flex>
         </Box>
@@ -157,16 +151,21 @@ export function PaymentNoticeBanner() {
             >
               Payment Info
             </Badge>
-            On-site checkout is <Text as="span" fontWeight="700" color="gold.400">Crypto Only (USDT &amp; BTC)</Text>. For{" "}
-            <Text as="span" fontWeight="700">Zelle, Chime, Apple Pay, or Venmo</Text>, please process manually by email with our team at{" "}
+            Digital payments accepted:{" "}
+            <Text as="span" fontWeight="700">
+              Chime, Venmo, Apple Pay, Zelle &amp; Cash App
+            </Text>
+            . After submitting your order, you will receive an email and be redirected to our Telegram team at{" "}
             <Box
               as="a"
-              href="mailto:Lifepacks44@gmail.com"
+              href="https://t.me/lifepacksca"
+              target="_blank"
+              rel="noopener noreferrer"
               color="gold.400"
               fontWeight="700"
               textDecoration="underline"
             >
-              Lifepacks44@gmail.com
+              @lifepacksca
             </Box>
             .
           </Text>

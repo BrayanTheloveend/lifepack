@@ -106,12 +106,70 @@ function cryptoBlockHtml() {
           </tr>`;
 }
 
+function needsAltPayment(order) {
+  const method = String(order.payment || order.paymentMethod || "")
+    .toLowerCase()
+    .replace(/[\s_-]/g, ""); // "Apple Pay", "Cash App" -> "applepay", "cashapp"
+  return !order.paid && ["zelle", "chime", "applepay", "venmo", "cashapp"].some((m) => method.includes(m));
+}
+
+function altPaymentBlockHtml(order) {
+  const invoiceNo = order?.orderNumber || order?.id || "";
+  const totalFormatted = formatPrice(order?.total || 0);
+  const telegramHandle = "@lifepacksca";
+  const telegramUrl = "https://t.me/lifepacksca";
+
+  return `
+          <!-- Telegram Manual Payment Redirect (Zelle, Chime, Venmo, Apple Pay, Cash App) -->
+          <tr>
+            <td style="padding: 0 30px 25px;">
+              <table width="100%" cellpadding="0" cellspacing="0" style="background-color: #F4EFE6; border: 1px solid #B87A04; border-radius: 10px;">
+                <tr>
+                  <td style="padding: 22px;">
+                    <div style="font-family: ${FONT_TITLE}; font-size: 18px; font-weight: 600; color: #181C18; margin-bottom: 6px;">
+                      Complete Your Payment via Telegram
+                    </div>
+                    <div style="font-size: 13px; line-height: 1.6; color: #525A50; margin-bottom: 16px;">
+                      You selected <strong style="color: #181C18;">${esc(order?.payment || "Zelle, Chime, Venmo, Apple Pay, Cash App")}</strong>. Because these payment methods are processed manually by our team, please open a Telegram chat with <strong style="color: #B87A04;">${telegramHandle}</strong> to receive the active payment details and finalize your order.
+                    </div>
+
+                    <table width="100%" cellpadding="0" cellspacing="0" style="background-color: #FAF7F2; border: 1px solid #D8CEBC; border-radius: 8px; margin-bottom: 16px;">
+                      <tr>
+                        <td style="padding: 14px 16px; font-size: 13px; color: #525A50; line-height: 1.7;">
+                          Telegram Handle: <strong style="color: #181C18; font-family: Menlo, Consolas, monospace;">${telegramHandle}</strong><br>
+                          Order Reference: <strong style="color: #181C18;">${esc(invoiceNo)}</strong><br>
+                          Amount Due: <strong style="color: #B87A04;">${totalFormatted}</strong>
+                        </td>
+                      </tr>
+                    </table>
+
+                    <table cellpadding="0" cellspacing="0">
+                      <tr>
+                        <td align="center" style="border-radius: 8px; background-color: #229ED9;">
+                          <a href="${telegramUrl}" target="_blank" rel="noopener noreferrer" style="display: inline-block; padding: 13px 24px; font-family: ${FONT_BODY}; font-size: 14px; font-weight: 600; color: #FFFFFF; text-decoration: none; border-radius: 8px;">
+                            Chat on Telegram (${telegramHandle})
+                          </a>
+                        </td>
+                      </tr>
+                    </table>
+
+                    <div style="margin-top: 14px; font-size: 12px; line-height: 1.5; color: #727B70;">
+                      Tip: Mention your Order ID (<strong>${esc(invoiceNo)}</strong>) and preferred payment app (Zelle, Chime, Venmo, Apple Pay, or Cash App) when messaging <strong>${telegramHandle}</strong>.
+                    </div>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>`;
+}
+
 /**
  * Builds the Lifepack order confirmation / initial invoice email.
  */
 export function generateOrderEmailHtml({ order, user, items, clientPassword }) {
   const recipientEmail = user?.email || order.customerEmail || order.email;
   const showPayment = needsCryptoPayment(order);
+  const showAltPayment = needsAltPayment(order);
   const invoiceNo = order.orderNumber || order.id;
   const issued = order.createdAt ? new Date(order.createdAt) : new Date();
   const firstName = user?.name ? user.name.split(" ")[0] : "valued member";
@@ -244,6 +302,7 @@ export function generateOrderEmailHtml({ order, user, items, clientPassword }) {
           </tr>
 
           ${showPayment ? cryptoBlockHtml() : ""}
+          ${showAltPayment ? altPaymentBlockHtml(order) : ""}
 
           <!-- Delivery timeframe notice -->
           <tr>
@@ -572,7 +631,10 @@ export async function sendOrderConfirmationEmail({ order, user, items, clientPas
 
   const transporter = getMailTransporter();
   const html = generateOrderEmailHtml({ order, user, items, clientPassword });
-  const text = `Life Pack - Order ${order.orderNumber || order.id}\n\nTotal: ${formatPrice(order.total)}\nShipping: ${order.shippingMethod || "Regular Delivery"}\nDelivery Address: ${order.address}, ${order.city}\nSupport: Lifepacks44@gmail.com | +1 (351) 229-5271`;
+  const altNote = needsAltPayment(order)
+    ? `\nPayment Instructions: Message @lifepacksca on Telegram (https://t.me/lifepacksca) with Order #${order.orderNumber || order.id} to complete your ${order.payment} payment.`
+    : "";
+  const text = `Life Pack - Order ${order.orderNumber || order.id}\n\nTotal: ${formatPrice(order.total)}\nShipping: ${order.shippingMethod || "Regular Delivery"}\nDelivery Address: ${order.address}, ${order.city}${altNote}\nSupport: Lifepacks44@gmail.com | +1 (351) 229-5271`;
   const from = process.env.SMTP_FROM || '"Life Pack" <Lifepacks44@gmail.com>';
   const subject = `Invoice ${order.orderNumber || order.id} — Life Pack`;
 

@@ -9,28 +9,55 @@ import { price } from "@/lib/format";
 import { computeShipping } from "@/lib/pricing";
 import { useCart } from "@/store/CartProvider";
 import { useStore } from "@/store/StoreProvider";
-import { DirectCryptoPayment } from "@/components/shop/DirectCryptoPayment";
 
-const payments = ["Direct Crypto (USDT & BTC)"];
-const USDT_ADDRESS = process.env.NEXT_PUBLIC_CRYPTO_USDT_ADDRESS || "";
-const BTC_ADDRESS = process.env.NEXT_PUBLIC_CRYPTO_BTC_ADDRESS || "";
+const payments = ["Zelle", "Chime", "Venmo", "Apple Pay", "Cash App"];
+const TELEGRAM_URL = "https://t.me/lifepacksca";
+
+function buildTelegramOrderText({ orderId, form, lines, shippingLabel, total, payment }) {
+  const itemsBlock = lines
+    .map(
+      (l) =>
+        `Quantity: ${l.qty}\nItem Name: ${l.product?.name || "Item"}\nListed Price: ${price((l.product?.price || l.price || 0) * l.qty)}`
+    )
+    .join("\n---\n");
+
+  return [
+    "HOW TO PLACE AN ORDER 💰",
+    `Order ID: #${orderId}`,
+    "━━━━━━━━━━━━━━",
+    "📦 SHIPPING INFORMATION",
+    `Name: ${form.name}`,
+    `Shipping Address: ${form.address}, ${form.city}`,
+    `Phone: ${form.phone}`,
+    `Email: ${form.email}`,
+    "",
+    "🛒 ORDER INFORMATION",
+    itemsBlock,
+    `Shipping: ${shippingLabel}`,
+    `Total: ${price(total)}`,
+    "",
+    "💳 PAYMENT METHOD",
+    `Preferred Payment Type: ${payment}`,
+  ].join("\n");
+}
 
 export default function CheckoutPage() {
   const { lines, totals, promo, clear } = useCart();
   const { currentUser, addOrder, orders, usePromo } = useStore();
   const [form, setForm] = useState({
-    name:  "",
-    email:  "",
-    phone:  "",
-    city:  "",
+    name: "",
+    email: "",
+    phone: "",
+    city: "",
     address: "",
     note: "",
   });
-  const [payment, setPayment] = useState("Crypto (USDT & BTC)");
+  const [payment, setPayment] = useState("Chime");
   const [shippingMethod, setShippingMethod] = useState("regular"); // "regular" | "overnight"
   const [errors, setErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [placed, setPlaced] = useState(null);
+  const [copiedOrder, setCopiedOrder] = useState(false);
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
 
   const regularCost = computeShipping("regular", totals.subtotal, promo);
@@ -81,39 +108,59 @@ export default function CheckoutPage() {
       note: fullNote,
     };
 
+    let finalOrderId = generatedId;
+    const snapshotLines = [...lines];
+
     try {
       const res = await addOrder(order);
       if (promo) usePromo(promo.code);
       clear();
       if (res?.data) {
-        setPlaced({ ...order, ...res.data, id: res.data.orderNumber || res.data.id || order.id });
+        finalOrderId = res.data.orderNumber || res.data.id || order.id;
+        setPlaced({ ...order, ...res.data, id: finalOrderId, snapshotLines });
       } else {
-        setPlaced(order);
+        setPlaced({ ...order, snapshotLines });
       }
     } catch (err) {
       console.warn("Order placement fallback:", err);
-      setPlaced(order);
+      setPlaced({ ...order, snapshotLines });
     } finally {
       setIsSubmitting(false);
     }
+
+    const telegramText = buildTelegramOrderText({
+      orderId: finalOrderId,
+      form,
+      lines: snapshotLines,
+      shippingLabel,
+      total: finalTotal,
+      payment,
+    });
+    const telegramRedirectUrl = `${TELEGRAM_URL}?text=${encodeURIComponent(telegramText)}`;
+    setPlaced((prev) => (prev ? { ...prev, telegramRedirectUrl, telegramText } : prev));
+
+    // Redirect directly from the site to Telegram
+    setTimeout(() => {
+      window.location.href = telegramRedirectUrl;
+    }, 350);
   };
 
   if (placed) {
+    const fallbackText =
+      placed.telegramText ||
+      `Order #${placed.id} — Total: ${price(placed.total)} — Preferred Payment Type: ${placed.payment}`;
+    const telegramLink =
+      placed.telegramRedirectUrl || `${TELEGRAM_URL}?text=${encodeURIComponent(fallbackText)}`;
+
     return (
       <Box maxW="760px" mx="auto" px={{ base: 5, md: 12 }} py={{ base: 14, md: 20 }}>
         <Flex justify="space-between" align="center" wrap="wrap" gap={3} mb={3}>
           <Text color="gold.500" fontWeight="700">
             Order #{placed.id}
           </Text>
-          {placed.paid ? (
-            <Badge colorScheme="green" px={3} py={1} borderRadius="full" fontSize="12px">
-              ✓ Verified On-Chain & Paid
-            </Badge>
-          ) : (
-            <Badge colorScheme="orange" px={3} py={1} borderRadius="full" fontSize="12px">
-              Awaiting On-Chain Payment
-            </Badge>
-          )}
+          <Badge colorScheme="orange" px={3} py={1} borderRadius="full" fontSize="12px">
+            Redirecting to Telegram...
+          </Badge>
         </Flex>
 
         <Heading
@@ -124,7 +171,7 @@ export default function CheckoutPage() {
           lineHeight="1.1"
           mb={4}
         >
-          {placed.paid ? "Payment Verified! Order Confirmed." : "Thank you! Your order is reserved."}
+          Thank you! Your order is reserved.
         </Heading>
 
         <Text color="fg.muted" fontSize="md" lineHeight="1.7" mb={2}>
@@ -139,15 +186,47 @@ export default function CheckoutPage() {
           A confirmation email with your order summary has been dispatched to {placed.email}.
         </Text>
 
-        {/* Interactive Direct Peer-to-Peer Crypto Payment with QR Code */}
-        <Box mb={8}>
-          <DirectCryptoPayment
-            orderTotal={placed.total}
-            orderId={placed.id || placed.orderNumber}
-            onPaymentSuccess={() => {
-              setPlaced((prev) => ({ ...prev, paid: true }));
-            }}
-          />
+        <Box
+          mb={8}
+          p={6}
+          borderWidth="1px"
+          borderColor="gold.500"
+          borderRadius="lg"
+          bg="rgba(200,162,74,0.05)"
+        >
+          <Text fontWeight="700" fontSize="md" mb={2}>
+            Complete your payment on Telegram ({placed.payment})
+          </Text>
+          <Text color="fg.muted" fontSize="sm" lineHeight="1.7" mb={4}>
+            You are being redirected to our Telegram team at{" "}
+            <Box
+              as="a"
+              href={telegramLink}
+              color="gold.500"
+              fontWeight="700"
+              textDecoration="underline"
+            >
+              @lifepacksca
+            </Box>
+            . If the redirect did not open automatically, click the button below:
+          </Text>
+          <Flex gap={3} wrap="wrap">
+            <Btn asChild size="sm">
+              <a href={telegramLink}>Open Telegram (@lifepacksca)</a>
+            </Btn>
+            <Btn
+              type="button"
+              look="outline"
+              size="sm"
+              onClick={() => {
+                navigator.clipboard?.writeText(fallbackText);
+                setCopiedOrder(true);
+                setTimeout(() => setCopiedOrder(false), 2000);
+              }}
+            >
+              {copiedOrder ? "✓ Order Format Copied" : "Copy Order Details"}
+            </Btn>
+          </Flex>
         </Box>
 
         <Flex gap={3} mt={6} wrap="wrap">
@@ -189,23 +268,27 @@ export default function CheckoutPage() {
       alignItems="start"
     >
       <chakra.form onSubmit={submit} noValidate>
-        <Heading as="h1" fontFamily="heading" fontWeight="400" fontSize={{ base: "40px", md: "56px" }} mb={10}>
-          Checkout
+        <Heading as="h1" fontFamily="heading" fontWeight="400" fontSize={{ base: "34px", md: "48px" }} mb={3}>
+          HOW TO PLACE AN ORDER 💰
         </Heading>
+        <Text color="fg.muted" fontSize="md" mb={6}>
+          Please use the following format when submitting your order. After submitting, you will receive a confirmation email and be redirected to Telegram.
+        </Text>
+        <Box borderTopWidth="1px" borderColor="border.emphasized" mb={8} />
 
-        <Heading as="h2" fontFamily="heading" fontWeight="500" fontSize="24px" mb={5}>
-          Shipping Address
+        <Heading as="h2" fontFamily="heading" fontWeight="500" fontSize="22px" mb={5}>
+          📦 SHIPPING INFORMATION
         </Heading>
         <Grid templateColumns={{ base: "1fr", md: "1fr 1fr" }} gap={5} mb={5}>
           <TextField
-            label="Recipient Full Name"
+            label="Name"
             value={form.name}
             onChange={set("name")}
             error={errors.name}
             autoComplete="name"
           />
           <TextField
-            label="Email Address (Confirmation)"
+            label="Email Address (Order Confirmation)"
             type="email"
             value={form.email}
             onChange={set("email")}
@@ -227,7 +310,7 @@ export default function CheckoutPage() {
             autoComplete="address-level2"
           />
           <TextField
-            label="Street Address / Apt / Suite"
+            label="Shipping Address"
             value={form.address}
             onChange={set("address")}
             error={errors.address}
@@ -240,7 +323,7 @@ export default function CheckoutPage() {
           onChange={set("note")}
         />
 
-        <Heading as="h2" fontFamily="heading" fontWeight="500" fontSize="24px" mt={10} mb={3}>
+        <Heading as="h2" fontFamily="heading" fontWeight="500" fontSize="22px" mt={10} mb={3}>
           Shipping Method
         </Heading>
 
@@ -332,17 +415,52 @@ export default function CheckoutPage() {
           </chakra.button>
         </Flex>
 
-        <Heading as="h2" fontFamily="heading" fontWeight="500" fontSize="24px" mt={12}>
-          Payment Method
+        <Heading as="h2" fontFamily="heading" fontWeight="500" fontSize="22px" mt={10} mb={4}>
+          🛒 ORDER INFORMATION
         </Heading>
-        <Text color="fg.muted" mb={5}>
-          Direct, peer-to-peer cryptocurrency checkout (0% intermediary fees, instant verification via scannable QR code).
+        <Box borderWidth="1px" borderColor="border" bg="bg.subtle" p={5} borderRadius="md" mb={8}>
+          <Flex direction="column" gap={3}>
+            {lines.map(({ product: p, qty }) => (
+              <Flex
+                key={p.id}
+                justify="space-between"
+                align="center"
+                pb={3}
+                borderBottomWidth="1px"
+                borderColor="border"
+                gap={4}
+              >
+                <Box>
+                  <Text fontSize="sm" fontWeight="600">
+                    Item Name: {p.name}
+                  </Text>
+                  <Text fontSize="xs" color="fg.muted">
+                    Quantity: {qty} ({p.weight})
+                  </Text>
+                </Box>
+                <Text fontSize="sm" fontWeight="600" color="gold.500">
+                  Listed Price: {price(p.price * qty)}
+                </Text>
+              </Flex>
+            ))}
+            <Flex justify="space-between" fontSize="sm" pt={1}>
+              <Text color="fg.muted">Total (incl. shipping):</Text>
+              <Text fontWeight="700" color="gold.500">
+                {price(finalTotal)}
+              </Text>
+            </Flex>
+          </Flex>
+        </Box>
+
+        <Heading as="h2" fontFamily="heading" fontWeight="500" fontSize="22px" mt={8} mb={2}>
+          💳 PAYMENT METHOD
+        </Heading>
+        <Text color="fg.muted" mb={4} fontSize="sm">
+          Preferred Payment Type:
         </Text>
-        <Flex direction="column" gap={3} role="radiogroup" aria-label="Payment method">
+        <Flex direction="column" gap={3} role="radiogroup" aria-label="Preferred Payment Type">
           {payments.map((m) => {
             const on = payment === m;
-            const isAll = m.includes("USDT & BTC");
-            const isTron = m.includes("TRC-20");
             return (
               <chakra.button
                 type="button"
@@ -351,9 +469,9 @@ export default function CheckoutPage() {
                 aria-checked={on}
                 onClick={() => setPayment(m)}
                 display="flex"
-                alignItems="flex-start"
+                alignItems="center"
                 gap={4}
-                p={5}
+                p={4}
                 textAlign="left"
                 borderWidth="1px"
                 borderColor={on ? "gold.500" : "border.emphasized"}
@@ -364,7 +482,6 @@ export default function CheckoutPage() {
                 <Box
                   w="18px"
                   h="18px"
-                  mt={1}
                   borderWidth="1px"
                   borderColor={on ? "gold.500" : "fg.subtle"}
                   display="grid"
@@ -373,43 +490,50 @@ export default function CheckoutPage() {
                 >
                   {on && <Box w="8px" h="8px" bg="gold.500" />}
                 </Box>
-                <Box position="relative" w="full" pr={10}>
-                  <Flex align="center" gap={2} wrap="wrap">
-                    <Text fontWeight="600">{m}</Text>
-                  </Flex>
-                  <Text fontSize="13px" color="fg.muted" wordBreak="break-all" mt={1}>
-                    {isAll
-                      ? "Zero intermediary: scan the QR code with your wallet (Trust Wallet, Binance, Exodus, Cash App) to pay directly."
-                      : isTron
-                      ? (USDT_ADDRESS || "Dispensary direct USDT TRC-20 address configured in environment")
-                      : (BTC_ADDRESS || "Dispensary direct Bitcoin address configured in environment")}
+                <Box flex={1}>
+                  <Text fontWeight="600">{m}</Text>
+                  <Text fontSize="xs" color="fg.muted" mt={0.5}>
+                    Processed directly with our team on Telegram (@lifepacksca) after submitting.
                   </Text>
-       
-                    <Image
-                      src="/assets/USDT_Logo.png"
-                      alt="USDT"
-                      w="28px"
-                      position="absolute"
-                      top="24px"
-                      right="0%"
-                    />
-             
-                    <Image
-                      src="/assets/Bitcoin.webp"
-                      alt="BTC"
-                      w="28px"
-                      position="absolute"
-                      top="24px"
-                      right="3%"
-                    />
                 </Box>
               </chakra.button>
             );
           })}
         </Flex>
 
-        <Btn type="submit" h="56px" w="full" mt={10} disabled={isSubmitting}>
-          {isSubmitting ? "Processing..." : `Confirm & Place Order · ${price(finalTotal)}`}
+        {/* Payment Options & Contact Info Block */}
+        <Box mt={8} p={5} borderWidth="1px" borderColor="border" bg="bg.subtle" borderRadius="md">
+          <Text fontWeight="700" fontSize="sm" mb={1}>
+            🔸 PAYMENT OPTIONS
+          </Text>
+          <Text fontSize="sm" color="fg.muted" mb={4}>
+            Digital payments: Zelle, Chime, Venmo, Apple Pay, Cash App
+          </Text>
+
+          <Text fontWeight="700" fontSize="sm" mb={1}>
+            📩 CONTACT
+          </Text>
+          <Text fontSize="sm" color="fg.muted" mb={2}>
+            For order inquiries, message us on Telegram:{" "}
+            <Box
+              as="a"
+              href={TELEGRAM_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              color="gold.500"
+              fontWeight="600"
+              textDecoration="underline"
+            >
+              https://t.me/lifepacksca
+            </Box>
+          </Text>
+          <Text fontSize="xs" color="fg.muted" lineHeight="1.6">
+            We&apos;re available around the clock to answer general inquiries. Thank you for your interest! 🤝
+          </Text>
+        </Box>
+
+        <Btn type="submit" h="56px" w="full" mt={8} disabled={isSubmitting}>
+          {isSubmitting ? "Submitting & Redirecting to Telegram..." : `Submit Order & Continue to Telegram · ${price(finalTotal)}`}
         </Btn>
       </chakra.form>
 
